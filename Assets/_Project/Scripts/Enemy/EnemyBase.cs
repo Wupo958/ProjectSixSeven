@@ -198,12 +198,16 @@ public abstract class EnemyBase : NetworkBehaviour, IDamageable
 
     protected virtual void Die()
     {
+        AwardKill();
+        NetworkObject.Despawn();
+    }
+
+    protected void AwardKill()
+    {
         if (GameSession.Instance != null)
         {
             GameSession.Instance.AddKill(lastAttackerClientId);
         }
-
-        NetworkObject.Despawn();
     }
 
     private void Update()
