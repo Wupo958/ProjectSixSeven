@@ -14,6 +14,10 @@ public sealed class TrainBuilderRow : MonoBehaviour
     [SerializeField] private Button _upgradeButton;
     [SerializeField] private TMP_Text _upgradeLabel;
 
+    [SerializeField] private Button flipButton;
+    [SerializeField] private Button moveUpButton;
+    [SerializeField] private Button moveDownButton;
+
     private TrainBuilderUI _owner;
     private int _index;
  
@@ -40,10 +44,20 @@ public sealed class TrainBuilderRow : MonoBehaviour
         {
             _upgradeButton.onClick.AddListener(OnUpgradeClicked);
         }
+
+        flipButton.onClick.AddListener(OnFlipClicked);
+        moveUpButton.onClick.AddListener(OnMoveUpClicked);
+        moveDownButton.onClick.AddListener(OnMoveDownClicked);
     }
 
-    public void Show(int index, WagonSlotData data, bool upgradesAvailable, bool canAffordUpgrade)
+    public void Show(int index, int wagonCount, WagonSlotData data, bool isInStation, bool canAffordUpgrade)
     {
+        bool upgradesAvailable = isInStation;
+        _frontDropdown.interactable = !isInStation;
+        _backDropdown.interactable = !isInStation;
+        moveUpButton.interactable = index > 0;
+        moveDownButton.interactable = index < wagonCount - 1;
+
         _index = index;
         if (_label != null)
         {
@@ -72,6 +86,21 @@ public sealed class TrainBuilderRow : MonoBehaviour
     private void OnUpgradeClicked()
     {
         _owner.OnRowUpgraded(_index);
+    }
+
+    private void OnFlipClicked()
+    {
+        _owner.OnRowFlipped(_index);
+    }
+
+    private void OnMoveUpClicked()
+    {
+        _owner.OnRowMoved(_index, -1);
+    }
+
+    private void OnMoveDownClicked()
+    {
+        _owner.OnRowMoved(_index, 1);
     }
 
     private void ShowUpgrade(bool upgraded, bool upgradesAvailable, bool canAffordUpgrade)

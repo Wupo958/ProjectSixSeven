@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &7022949363847583121
+--- !u!1 &4111913849156092049
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,7 +8,38 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5202059296398536232}
+  - component: {fileID: 3657943455064052423}
+  m_Layer: 0
+  m_Name: FireVisual
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &3657943455064052423
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4111913849156092049}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3040057310555244156}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7616497179654675874
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8056691086049774770}
   m_Layer: 0
   m_Name: muzzle
   m_TagString: Untagged
@@ -16,22 +47,22 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5202059296398536232
+--- !u!4 &8056691086049774770
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7022949363847583121}
+  m_GameObject: {fileID: 7616497179654675874}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: -0.16666667, z: 1.1666666}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2074741905817365239}
+  m_Father: {fileID: 3040057310555244156}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &1963657089870007580
+--- !u!1001 &3295171997533004183
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -97,52 +128,55 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 91652e6c5608cf8469047b30324a1d82, type: 3}
       propertyPath: m_Name
-      value: Cessna172
+      value: RodentBlimp
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 91652e6c5608cf8469047b30324a1d82, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 5202059296398536232}
+      addedObject: {fileID: 8056691086049774770}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 91652e6c5608cf8469047b30324a1d82, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3657943455064052423}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 91652e6c5608cf8469047b30324a1d82, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 9176659118933066593}
+      addedObject: {fileID: 6706874155161917455}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 91652e6c5608cf8469047b30324a1d82, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 6068967524307053091}
+      addedObject: {fileID: 4082676501640564901}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 91652e6c5608cf8469047b30324a1d82, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 7557054637839521558}
+      addedObject: {fileID: 8365589201753934178}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 91652e6c5608cf8469047b30324a1d82, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 8578948876977852884}
+      addedObject: {fileID: 2275078776348656824}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 91652e6c5608cf8469047b30324a1d82, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 6205164145030030309}
+      addedObject: {fileID: 7834685295141935144}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 91652e6c5608cf8469047b30324a1d82, type: 3}
       insertIndex: -1
-      addedObject: {fileID: -5786179744242247634}
+      addedObject: {fileID: 2148609335695248584}
   m_SourcePrefab: {fileID: 100100000, guid: 91652e6c5608cf8469047b30324a1d82, type: 3}
---- !u!1 &1693677170543308877 stripped
+--- !u!1 &2412703070183611590 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 91652e6c5608cf8469047b30324a1d82, type: 3}
-  m_PrefabInstance: {fileID: 1963657089870007580}
+  m_PrefabInstance: {fileID: 3295171997533004183}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &9176659118933066593
+--- !u!114 &6706874155161917455
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1693677170543308877}
+  m_GameObject: {fileID: 2412703070183611590}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3371504625
+  GlobalObjectIdHash: 1888165411
   InScenePlacedSourceGlobalObjectIdHash: 3371504625
   DeferredDespawnTick: 0
   Ownership: 1
@@ -156,48 +190,13 @@ MonoBehaviour:
   AutoObjectParentSync: 1
   SyncOwnerTransformWhenParented: 1
   AllowOwnerToParent: 0
---- !u!114 &6068967524307053091
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1693677170543308877}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cbfed86a37b807f49a876a6716afeddd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AirPlaneEnemy
-  ShowTopMostFoldoutHeaderGroup: 1
-  muzzle: {fileID: 5202059296398536232}
-  projectilePrefab: {fileID: 8499486844344490790, guid: a20e0f1642f235c40bb893cdb4b6f370, type: 3}
-  maxHealth: 250
-  armor: 0
-  damage: 30
-  maxRange: 250
-  attackInterval: 0.75
-  firstAttackDelay: 3
-  coneAngle: 15
-  acceleration: 15
-  maxSpeed: 80
-  stationGain: 1
-  minGroupSize: 1
-  maxGroupSize: 3
-  spawnHeight: 15
-  displayName: 
-  orbitRadius: 50
-  orbitHeight: 15
-  orbitDegreesPerSecond: 15
-  wedgeDegreesBehind: 8
-  wedgeSideSpacing: 10
-  wedgeHeightStep: 3
---- !u!54 &7557054637839521558
+--- !u!54 &4082676501640564901
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1693677170543308877}
+  m_GameObject: {fileID: 2412703070183611590}
   serializedVersion: 5
   m_Mass: 1
   m_LinearDamping: 0.05
@@ -218,13 +217,13 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &8578948876977852884
+--- !u!114 &8365589201753934178
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1693677170543308877}
+  m_GameObject: {fileID: 2412703070183611590}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e96cb6065543e43c4a752faaa1468eb1, type: 3}
@@ -264,13 +263,13 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
---- !u!65 &6205164145030030309
+--- !u!65 &2275078776348656824
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1693677170543308877}
+  m_GameObject: {fileID: 2412703070183611590}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -285,13 +284,13 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.1470752, y: 1.1250875, z: 2.77354}
   m_Center: {x: -0.16063404, y: 0.5138707, z: -0.20339489}
---- !u!114 &-5786179744242247634
+--- !u!114 &7834685295141935144
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1693677170543308877}
+  m_GameObject: {fileID: 2412703070183611590}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fcd01af5220c2504299ed7a2e677fa73, type: 3}
@@ -299,10 +298,49 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffectReceiver
   ShowTopMostFoldoutHeaderGroup: 1
   _swaySpeed: 0.6
-  _debugEffect: {fileID: 0}
-  _activeEffects: 
---- !u!4 &2074741905817365239 stripped
+--- !u!114 &2148609335695248584
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2412703070183611590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b62f5136136abfb4a95830b0b8781be7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlimpEnemy
+  ShowTopMostFoldoutHeaderGroup: 1
+  muzzle: {fileID: 8056691086049774770}
+  targetAimHeight: 1.5
+  maxHealth: 400
+  armor: 25
+  acceleration: 17
+  maxSpeed: 100
+  stationGain: 1
+  minGroupSize: 1
+  maxGroupSize: 1
+  spawnHeight: 25
+  displayName: Rodent Blimp
+  bulletPrefab: {fileID: 8499486844344490790, guid: a20e0f1642f235c40bb893cdb4b6f370, type: 3}
+  bulletDamage: 2
+  secondsBetweenShots: 0.2
+  bulletSpreadAngle: 6
+  bulletRange: 120
+  maxFireDistance: 100
+  damageStepFraction: 0.2
+  circuitDistance: 70
+  circuitHeight: 25
+  circuitSpeed: 6
+  arriveDistance: 10
+  fireVisual: {fileID: 4111913849156092049}
+  crashFallSpeed: 15
+  crashDamage: 300
+  crashRadius: 2.5
+  crashContactDistance: 2
+  crashMaxSeconds: 15
+--- !u!4 &3040057310555244156 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 91652e6c5608cf8469047b30324a1d82, type: 3}
-  m_PrefabInstance: {fileID: 1963657089870007580}
+  m_PrefabInstance: {fileID: 3295171997533004183}
   m_PrefabAsset: {fileID: 0}
