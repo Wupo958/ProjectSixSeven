@@ -8,14 +8,12 @@ public struct WeaponState : INetworkSerializable, IEquatable<WeaponState>
     public float Pitch;
     public float Yaw;
     public int Loaded;
-    public float AmmoMultiplier;
-    public int AmmoItemId;
-    public int Faults;     
+    public int AmmoItemId;  
+    public int Faults;      
  
     public static WeaponState Empty => new WeaponState
     {
         Occupant = WeaponBase.NoOccupant,
-        AmmoMultiplier = 1f,
         AmmoItemId = ItemRegistry.Empty,
     };
  
@@ -25,21 +23,22 @@ public struct WeaponState : INetworkSerializable, IEquatable<WeaponState>
         s.SerializeValue(ref Pitch);
         s.SerializeValue(ref Yaw);
         s.SerializeValue(ref Loaded);
-        s.SerializeValue(ref AmmoMultiplier);
         s.SerializeValue(ref AmmoItemId);
         s.SerializeValue(ref Faults);
     }
  
     public bool Equals(WeaponState o) =>
         Occupant == o.Occupant && Pitch == o.Pitch && Yaw == o.Yaw &&
-        Loaded == o.Loaded && AmmoMultiplier == o.AmmoMultiplier &&
-        AmmoItemId == o.AmmoItemId && Faults == o.Faults;
+        Loaded == o.Loaded && AmmoItemId == o.AmmoItemId && Faults == o.Faults;
 }
  
 [RequireComponent(typeof(NetworkObject))]
 public sealed class TrainWeapons : NetworkBehaviour
 {
     public static TrainWeapons Instance { get; private set; }
+ 
+    [Tooltip("Seconds until an ammo's Impact Effect is removed again.")]
+    [SerializeField] private float _impactEffectLifetime = 5f;
  
     private readonly NetworkList<WeaponState> _states = new NetworkList<WeaponState>();
     private WeaponBase[] _weapons = new WeaponBase[0];
@@ -110,15 +109,12 @@ public sealed class TrainWeapons : NetworkBehaviour
     {
         if (!HasState(i) || _weapons[i] == null) return;
  
-        ItemDefinition ammo = ItemRegistry.Active != null ? ItemRegistry.Active.Get(ammoItemId) : null;
-        if (ammo == null || !_weapons[i].AcceptsAmmo(ammo)) return;
+        ItemDefinition ammo = AmmoOf(ammoItemId);
+        if (ammo == null || !_weapons[i].CanLoad(ammo)) return;
  
         WeaponState s = _states[i];
-        int cap = _weapons[i].Capacity;
-        if (s.Loaded >= cap) return;
- 
-        s.Loaded = Mathf.Min(cap, s.Loaded + _weapons[i].RoundsPerLoad);
-        s.AmmoMultiplier = Mathf.Max(0.01f, ammo.AmmoDamageMultiplier);
+        int rounds = s.AmmoItemId == ammoItemId ? s.Loaded : 0;
+        s.Loaded = Mathf.Min(_weapons[i].Capacity, rounds + _weapons[i].RoundsPerLoad);
         s.AmmoItemId = ammoItemId;
         _states[i] = s;
     }
@@ -133,8 +129,29 @@ public sealed class TrainWeapons : NetworkBehaviour
  
         s.Loaded -= 1;
         _states[i] = s;
-        _weapons[i].SpawnProjectile(s.AmmoMultiplier, s.Occupant);
+        _weapons[i].FireShot(AmmoOf(s.AmmoItemId), s.Occupant);
     }
+ 
+    // ----- impacts ---------------------------------------------------------------
+ 
+    public void PlayImpact(ItemDefinition ammo, Vector3 position)
+    {
+        if (!IsServer || ammo == null || ammo.ImpactEffect == null || ItemRegistry.Active == null) return;
+        ImpactClientRpc(ItemRegistry.Active.IdOf(ammo), position);
+    }
+ 
+    [ClientRpc]
+    private void ImpactClientRpc(int ammoItemId, Vector3 position)
+    {
+        ItemDefinition ammo = AmmoOf(ammoItemId);
+        if (ammo == null || ammo.ImpactEffect == null) return;
+ 
+        GameObject effect = Instantiate(ammo.ImpactEffect, position, Quaternion.identity);
+        Destroy(effect, _impactEffectLifetime);
+    }
+ 
+    private static ItemDefinition AmmoOf(int itemId) =>
+        ItemRegistry.Active != null ? ItemRegistry.Active.Get(itemId) : null;
  
     private void OnClientLeft(ulong clientId)
     {

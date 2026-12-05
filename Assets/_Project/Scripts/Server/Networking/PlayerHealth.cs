@@ -138,7 +138,7 @@ public sealed class PlayerHealth : NetworkBehaviour, IDamageable
  
     // ----- damage (server) ---------------------------------------------------
  
-    public void ApplyDamage(float amount, Vector3 hitPoint, ulong attackerClientId)
+    public void ApplyDamage(float amount, Vector3 hitPoint, ulong attackerClientId, bool ignoreArmor = false)
     {
         if (DebugCheats.PlayerGodMode) return;
         if (!IsServer || !IsSpawned || _dead.Value) return;

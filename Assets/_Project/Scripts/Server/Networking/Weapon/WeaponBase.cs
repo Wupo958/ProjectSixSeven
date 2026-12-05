@@ -39,8 +39,7 @@ public abstract class WeaponBase : MonoBehaviour
     [Tooltip("Tick if the pitch pivot is a SIBLING of the yaw pivot instead of a child.")]
     [SerializeField] private bool _pitchPivotIsSibling = false;
  
-    [Tooltip("Empty placed at the barrel's real pivot point. Leave null to rotate " +
-             "around the mesh's own origin.")]
+    [Tooltip("Empty placed at the barrel's real pivot point. Leave null to rotate around the mesh's own origin.")]
     [SerializeField] private Transform _pitchPivotPoint;
  
     [Tooltip("Where projectiles leave the barrel.")]
@@ -179,6 +178,10 @@ public abstract class WeaponBase : MonoBehaviour
         return item.Type == ItemType.Ammo && item.AmmoTag == _definition.AcceptedAmmoTag;
     }
  
+    public bool CanLoad(ItemDefinition item) => AcceptsAmmo(item) && (NeedsAmmo || LoadedAmmo != item);
+ 
+    public bool WouldReplaceAmmo(ItemDefinition item) => Loaded > 0 && LoadedAmmo != item;
+ 
     public void LoadAmmo(ItemDefinition item)
     {
         if (!IsSpawned || item == null || ItemRegistry.Active == null) return;
@@ -208,21 +211,30 @@ public abstract class WeaponBase : MonoBehaviour
         Pitch = ClampPitch(Pitch + _definition.Recoil);
     }
  
-    public void SpawnProjectile(float ammoMultiplier, ulong shooterClientId)
+    public void FireShot(ItemDefinition ammo, ulong shooterClientId)
     {
         if (_definition == null || _projectilePrefab == null || _muzzle == null) return;
  
-        Vector3 dir = ApplySpread(_muzzle.forward, _definition.BulletSpread + Modifiers.ExtraSpread);
+        Vector3 aim = ApplySpread(_muzzle.forward, _definition.BulletSpread + Modifiers.ExtraSpread);
+        float damage = _definition.Damage * (ammo != null ? ammo.AmmoDamageMultiplier : 1f);
+        int pellets = ammo != null ? Mathf.Max(1, ammo.Pellets) : 1;
+        float cone = pellets > 1 ? ammo.ScatterAngle : 0f;
  
-        GameObject go = Instantiate(_projectilePrefab, _muzzle.position, Quaternion.LookRotation(dir));
-        go.GetComponent<NetworkObject>().Spawn(destroyWithScene: true);
-        go.GetComponent<WeaponProjectile>().Launch(
-            dir,
-            _definition.ProjectileSpeed,
-            _definition.Range,
-            _definition.Damage * ammoMultiplier,
-            TrainHealth.Instance.Velocity,
-            shooterClientId);
+        for (int i = 0; i < pellets; i++)
+        {
+            Vector3 dir = RandomInCone(aim, cone);
+ 
+            GameObject go = Instantiate(_projectilePrefab, _muzzle.position, Quaternion.LookRotation(dir));
+            go.GetComponent<NetworkObject>().Spawn(destroyWithScene: true);
+            go.GetComponent<WeaponProjectile>().Launch(
+                dir,
+                _definition.ProjectileSpeed,
+                _definition.Range,
+                damage,
+                TrainHealth.Instance.Velocity,
+                shooterClientId,
+                ammo);
+        }
     }
  
     private static Vector3 ApplySpread(Vector3 forward, float degrees)
@@ -231,6 +243,14 @@ public abstract class WeaponBase : MonoBehaviour
         Quaternion offset = Quaternion.Euler(
             Random.Range(-degrees, degrees), Random.Range(-degrees, degrees), 0f);
         return offset * forward;
+    }
+ 
+    private static Vector3 RandomInCone(Vector3 forward, float fullAngle)
+    {
+        if (fullAngle <= 0f) return forward;
+ 
+        Vector2 offset = Random.insideUnitCircle * Mathf.Tan(Mathf.Min(fullAngle, 170f) * 0.5f * Mathf.Deg2Rad);
+        return (Quaternion.LookRotation(forward) * new Vector3(offset.x, offset.y, 1f)).normalized;
     }
  
     // ----- per-frame -------------------------------------------------------

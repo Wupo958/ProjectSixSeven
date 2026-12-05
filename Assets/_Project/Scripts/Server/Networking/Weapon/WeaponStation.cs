@@ -26,7 +26,7 @@ public sealed class WeaponStation : Interactable
         if (_weapon == null) return false;
  
         ItemDefinition held = player.Inventory != null ? player.Inventory.Held : null;
-        if (_weapon.NeedsAmmo && _weapon.AcceptsAmmo(held)) return true;
+        if (_weapon.CanLoad(held)) return true;
  
         return !_weapon.IsOccupied || _localRider == player;
     }
@@ -38,8 +38,10 @@ public sealed class WeaponStation : Interactable
         if (_localRider == player) return $"[{_leaveKey}] Leave gun";
  
         ItemDefinition held = player.Inventory != null ? player.Inventory.Held : null;
-        if (_weapon.NeedsAmmo && _weapon.AcceptsAmmo(held))
-            return $"[E] Load {held.DisplayName}";
+        if (_weapon.CanLoad(held))
+            return _weapon.WouldReplaceAmmo(held)
+                ? $"[E] Load {held.DisplayName} (replaces {_weapon.Loaded} {_weapon.LoadedAmmo.DisplayName})"
+                : $"[E] Load {held.DisplayName}";
  
         if (_weapon.IsOccupied) return "Gun is manned";
  
@@ -53,7 +55,7 @@ public sealed class WeaponStation : Interactable
  
         //loading takes priority: it works whether or not someone is seated
         ItemDefinition held = player.Inventory != null ? player.Inventory.Held : null;
-        if (_weapon.NeedsAmmo && _weapon.AcceptsAmmo(held))
+        if (_weapon.CanLoad(held))
         {
             StartReload(player, held);
             return;
@@ -84,7 +86,7 @@ public sealed class WeaponStation : Interactable
         MinigameHost.Instance.Run(MinigameType.Reload, Mathf.Max(1, Mathf.RoundToInt(seconds * 10f)), player,
             onSuccess: () =>
             {
-                if (player.Inventory == null || player.Inventory.Held != ammo || !_weapon.NeedsAmmo) return;
+                if (player.Inventory == null || player.Inventory.Held != ammo || !_weapon.CanLoad(ammo)) return;
                 Load(player, ammo);
             });
     }
