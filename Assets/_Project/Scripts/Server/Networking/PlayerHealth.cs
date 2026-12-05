@@ -138,7 +138,7 @@ public sealed class PlayerHealth : NetworkBehaviour, IDamageable
  
     // ----- damage (server) ---------------------------------------------------
  
-    public void ApplyDamage(float amount, Vector3 hitPoint, ulong attackerClientId)
+    public void ApplyDamage(float amount, Vector3 hitPoint, ulong attackerClientId, bool ignoreArmor = false)
     {
         if (DebugCheats.PlayerGodMode) return;
         if (!IsServer || !IsSpawned || _dead.Value) return;
@@ -163,6 +163,12 @@ public sealed class PlayerHealth : NetworkBehaviour, IDamageable
         Debug.Log($"Player {OwnerClientId} died: {cause}");
  
         if (_respawnDelay > 0f) StartCoroutine(RespawnAfterDelay());
+    }
+
+    public void Heal(int amount)
+    {
+        if (!IsServer || !IsSpawned || _dead.Value || amount <= 0) return;
+        _health.Value = Mathf.Min(_maxHealth, _health.Value + amount);
     }
  
     [ServerRpc]

@@ -171,7 +171,7 @@ public abstract class EnemyBase : NetworkBehaviour, IDamageable
         status = GetComponent<StatusEffectReceiver>();
     }
 
-    public void ApplyDamage(float amount, Vector3 hitPoint, ulong attackerClientId)
+    public void ApplyDamage(float amount, Vector3 hitPoint, ulong attackerClientId, bool ignoreArmor = false)
     {
         if (!IsServer || !IsSpawned)
         {
@@ -179,7 +179,7 @@ public abstract class EnemyBase : NetworkBehaviour, IDamageable
         }
 
         lastAttackerClientId = attackerClientId;
-        float damageAfterArmor = amount * (1f - armor / 100f);
+        float damageAfterArmor = ignoreArmor ? amount : amount * (1f - armor / 100f);
         health -= damageAfterArmor;
 
         if (health <= 0f)

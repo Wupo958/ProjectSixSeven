@@ -75,6 +75,13 @@ public abstract class MinigameStation : Interactable
     protected virtual void OnFailedLocal(PlayerInteractor player) { }
  
     public virtual void OnFailedServer() { }
+
+    public virtual void OnStationEvent(int code) { }
+
+    protected void SendStationEvent(int code)
+    {
+        if (IsServer && _hub != null && _stationIndex >= 0) _hub.SendEvent(_stationIndex, code);
+    }
  
     protected void SetActiveState(bool active)
     {
