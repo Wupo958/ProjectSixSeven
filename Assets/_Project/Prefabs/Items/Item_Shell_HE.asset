@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45a019768d86af54d979293e6e40ddb2, type: 3}
+  m_Name: Item_Shell_HE
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  DisplayName: High Explosive Ammo
+  WorldPrefab: {fileID: 7914133416397727646, guid: 99d321ae5251f8c469222fdc6b914a7c, type: 3}
+  Weight: 1
+  HeldPrefab: {fileID: 7914133416397727646, guid: 99d321ae5251f8c469222fdc6b914a7c, type: 3}
+  Type: 0
+  ConsumeOnUse: 1
+  ExplosiveWhenStored: 1
+  Breakable: 0
+  BreakEffect: {fileID: 0}
+  Heavy: 1
+  PrimaryAbility: {fileID: 0}
+  SecondaryAbility: {fileID: 0}
+  AmmoTag: HeavyAmmo
+  AmmoKind: 1
+  AmmoDamageMultiplier: 1
+  ExplosionRadius: 5
+  ArmorPiercing: 0
+  Pellets: 1
+  ScatterAngle: 0
+  HitEffect: {fileID: 0}
+  ImpactEffect: {fileID: 5460921606526241305, guid: f8fdfc5e8cae1724ca899dffc919051b, type: 3}
+  _ammoDefaultsAppliedFor: 1
+  _defaultsAppliedFor: 0
