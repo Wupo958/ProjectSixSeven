@@ -35,8 +35,13 @@ public sealed class TrainBuilderUI : MonoBehaviour
 
     [Tooltip("Lobby: opens by itself once the train config exists. No key, no cursor locking, no player to freeze.")]
     [SerializeField] private bool _lobbyMode = true;
- 
+
+    [SerializeField] private GameObject offerView;
+    [SerializeField] private Transform offerContainer;
+    [SerializeField] private TrainBuilderOffer offerTemplate;
+
     private readonly List<TrainBuilderRow> _rows = new List<TrainBuilderRow>();
+    private List<TrainBuilderOffer> offerRows = new List<TrainBuilderOffer>();
     private TrainConfig _config;
     private GameSession _session;
     private bool _open;
@@ -46,6 +51,7 @@ public sealed class TrainBuilderUI : MonoBehaviour
         if (_panel != null) _panel.SetActive(false);
         if (_rowTemplate != null) _rowTemplate.gameObject.SetActive(false);
         if (_addButton != null) _addButton.onClick.AddListener(OnAddClicked);
+        offerTemplate.gameObject.SetActive(false);
     }
  
     private void OnDestroy()
@@ -135,17 +141,46 @@ public sealed class TrainBuilderUI : MonoBehaviour
         bool canAffordUpgrade = CanAfford(_config.UpgradeCost);
         for (int i = 0; i < count; i++)
         {
-            _rows[i].Show(i, _config.GetWagon(i), charging, canAffordUpgrade);
+            _rows[i].Show(i, count, _config.GetWagon(i), charging, canAffordUpgrade);
         }
 
         if (_addButton != null)
         {
+            _addButton.gameObject.SetActive(!charging);
             _addButton.interactable = count < _config.MaxWagons && CanAfford(_config.AddWagonCost);
         }
+
+        RefreshOffers(charging, count < _config.MaxWagons && CanAfford(_config.AddWagonCost));
 
         if (_countLabel != null) _countLabel.text = $"Wagons: {count}/{_config.MaxWagons}";
 
         RefreshResources(charging);
+    }
+
+    private void RefreshOffers(bool isInStation, bool canBuy)
+    {
+        offerView.SetActive(isInStation);
+
+        int count = _config.OfferCount;
+        while (offerRows.Count < count)
+        {
+            TrainBuilderOffer offerRow = Instantiate(offerTemplate, offerContainer);
+            offerRow.gameObject.SetActive(true);
+            offerRow.Init(this);
+            offerRows.Add(offerRow);
+        }
+
+        while (offerRows.Count > count)
+        {
+            int last = offerRows.Count - 1;
+            Destroy(offerRows[last].gameObject);
+            offerRows.RemoveAt(last);
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            offerRows[i].Show(i, _config.GetOffer(i), _config.Registry, _config.AddWagonCost, canBuy);
+        }
     }
 
     private void RefreshResources(bool charging)
@@ -163,7 +198,6 @@ public sealed class TrainBuilderUI : MonoBehaviour
 
         _resourcesLabel.text = "Resources: " + _session.TeamResources
             + "   (new wagon " + _config.AddWagonCost
-            + ", change half " + _config.ChangeHalfCost
             + ", upgrade " + _config.UpgradeCost + ")";
     }
 
@@ -214,6 +248,26 @@ public sealed class TrainBuilderUI : MonoBehaviour
         }
 
         _config.UpgradeWagonServerRpc(index);
+    }
+
+    public void OnRowFlipped(int index)
+    {
+        _config.FlipWagonServerRpc(index);
+    }
+
+    public void OnRowMoved(int index, int direction)
+    {
+        _config.MoveWagonServerRpc(index, direction);
+    }
+
+    public void OnOfferBought(int offerIndex)
+    {
+        if (!CanAfford(_config.AddWagonCost))
+        {
+            return;
+        }
+
+        _config.BuyOfferServerRpc(offerIndex, _config.GetOffer(offerIndex));
     }
 
     public void OnRowRemoved(int index)
