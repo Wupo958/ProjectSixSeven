@@ -13,7 +13,7 @@ public sealed class WeaponBaseEditor : Editor
         var weapon = (WeaponBase)target;
  
         EditorGUILayout.Space();
-        EditorGUILayout.LabelField("Wear & faults (testing)", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("Maintenance & faults (testing)", EditorStyles.boldLabel);
  
         if (!Application.isPlaying || !weapon.IsSpawned)
         {
@@ -21,12 +21,11 @@ public sealed class WeaponBaseEditor : Editor
             return;
         }
  
-        EditorGUILayout.LabelField("Wear", weapon.IsJammed ? "100% - FAILED" : $"{weapon.Wear * 100f:0}%");
- 
-        EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button("+25% Wear")) weapon.DebugAddWear(0.25f);
-        if (GUILayout.Button("Maintain")) weapon.RequestMaintenance();
-        EditorGUILayout.EndHorizontal();
+        WeaponModifiers m = weapon.Modifiers;
+        EditorGUILayout.LabelField("Aim speed", $"{m.AimSpeed * 100f:0}%");
+        EditorGUILayout.LabelField("Fire rate", $"{m.FireRate * 100f:0}%");
+        EditorGUILayout.LabelField("Reload speed", $"{m.ReloadSpeed * 100f:0}%  ({weapon.ReloadDuration:0.0} s)");
+        EditorGUILayout.LabelField("Extra spread", $"+{m.ExtraSpread:0.0}°");
  
         WeaponFault faults = weapon.Faults;
         WeaponFault edited = (WeaponFault)EditorGUILayout.EnumFlagsField("Faults", faults);

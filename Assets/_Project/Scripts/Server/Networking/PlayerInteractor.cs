@@ -46,6 +46,7 @@ public sealed class PlayerInteractor : NetworkBehaviour
     [SerializeField] private TMP_Text _promptLabel;
  
     private PlayerInventory _inventory;
+    private PlayerItemAbilities _abilities;
     private Interactable _current;
     private WorldItem _catchable;
     private float _dropPressedAt = -1f;
@@ -64,6 +65,7 @@ public sealed class PlayerInteractor : NetworkBehaviour
     private void Awake()
     {
         _inventory = GetComponent<PlayerInventory>();
+        _abilities = GetComponentInParent<PlayerItemAbilities>();
         if (_rayOrigin == null && Camera.main != null) _rayOrigin = Camera.main.transform;
         if (_promptLabel == null) _promptLabel = PromptLabel.Instance;
     }
@@ -184,12 +186,19 @@ public sealed class PlayerInteractor : NetworkBehaviour
             ItemDefinition def = _catchable.Definition;
             text = $"[{_interactKey}] Catch {(def != null ? def.DisplayName : "item")}";
         }
+        else if (_abilities != null && _abilities.IsHolding)
+        {
+            text = _abilities.Hint;
+        }
         else
         {
             text = _current != null ? _current.GetPrompt(this) : string.Empty;
  
             if (_current == null && _inventory != null && _inventory.HasItem)
+            {
                 text = $"[{_dropKey}] Drop {_inventory.Held.DisplayName}   Hold [{_dropKey}] to throw";
+                if (_abilities != null && _abilities.Hint.Length > 0) text = _abilities.Hint + "\n" + text;
+            }
         }
  
         SetPrompt(text);
