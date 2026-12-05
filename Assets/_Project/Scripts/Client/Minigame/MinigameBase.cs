@@ -7,6 +7,11 @@ public enum MinigameType
     Driving = 1,
     Refuel = 2,
     Maintenance = 3,
+    Rhythm = 4,
+    TimingHold = 5,
+    Pendulum = 6,
+    Align = 7,
+    Reload = 8,
 }
  
 public abstract class MinigameBase : MonoBehaviour
