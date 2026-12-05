@@ -593,6 +593,46 @@ public sealed class TrainHealth : NetworkBehaviour
         if (CountBroken(wagon) >= _wagons[wagon].Defects) DestroyWagon(wagon);
     }
 
+    public void DamageWagonAt(int wagon, int amount, Vector3 position)
+    {
+        if (!IsServer || _dead || !InRange(wagon) || amount <= 0) return;
+        if (DebugCheats.TrainGodMode) return;
+
+        if (GameSession.Instance != null) GameSession.Instance.AddDamage(amount);
+        DamageWagon(wagon, amount, position);
+        CheckTotal();
+    }
+
+    public bool BreakNearestPoint(Vector3 position, float maxDistance)
+    {
+        if (!IsServer || _dead || _wagons == null) return false;
+
+        int bestWagon = -1, bestPoint = -1;
+        float bestDistance = maxDistance * maxDistance;
+
+        for (int i = 0; i < _wagons.Length && i < _masks.Count; i++)
+        {
+            if (IsWagonDestroyed(i)) continue;
+
+            IReadOnlyList<GameObject> pts = _wagons[i].DamagePoints;
+            for (int p = 0; p < pts.Count; p++)
+            {
+                if (pts[p] == null || IsBit(_masks[i], p)) continue;
+                float d = (pts[p].transform.position - position).sqrMagnitude;
+                if (d > bestDistance) continue;
+                bestDistance = d;
+                bestWagon = i;
+                bestPoint = p;
+            }
+        }
+
+        if (bestWagon < 0) return false;
+
+        int needed = Mathf.Max(1, _currentHp[bestWagon] - _nextBreak[bestWagon]);
+        DamageWagonAt(bestWagon, needed, _wagons[bestWagon].DamagePoints[bestPoint].transform.position);
+        return true;
+    }
+
     private void DestroyWagon(int wagon)
     {
         if (!IsServer || IsWagonDestroyed(wagon)) return;
