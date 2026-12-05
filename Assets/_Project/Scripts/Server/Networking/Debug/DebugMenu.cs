@@ -17,7 +17,7 @@ public sealed class DebugMenu : MonoBehaviour
     [Tooltip("Used when the GameSession has no Enemy Registry (e.g. testing the scene on its own).")]
     [SerializeField] private EnemyRegistry _enemyRegistry;
  
-    private static readonly string[] Tabs = { "Train", "Defects", "Weapons", "Maintenance", "Players", "Enemies", "Level" };
+    private static readonly string[] Tabs = { "Train", "Defects", "Weapons", "Maintenance", "Players", "Enemies", "Level", "Minigames" };
  
     private bool _open;
     private int _tab;
@@ -29,6 +29,8 @@ public sealed class DebugMenu : MonoBehaviour
     private MaintenanceTask[] _tasks = new MaintenanceTask[0];
     private float _nextRefresh;
  
+    private int _minigameDifficulty = 3;
+
     private static bool Allowed =>
         Debug.isDebugBuild && NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer;
  
@@ -108,6 +110,7 @@ public sealed class DebugMenu : MonoBehaviour
             case 4: DrawPlayers(); break;
             case 5: DrawEnemies(); break;
             case 6: DrawLevel(); break;
+            case 7: DrawMinigames(); break;
         }
         GUILayout.EndScrollView();
  
@@ -205,11 +208,9 @@ public sealed class DebugMenu : MonoBehaviour
             if (weapon == null || !weapon.IsSpawned) continue;
  
             string name = weapon.Definition != null ? weapon.Definition.DisplayName : weapon.name;
-            string wear = weapon.IsJammed ? "FAILED" : $"wear {weapon.Wear * 100f:0}%";
-            Section($"{name}  ({wear})");
- 
-            Row(("+25% wear", () => weapon.DebugAddWear(0.25f)),
-                ("Maintain", () => weapon.RequestMaintenance()));
+            WeaponModifiers m = weapon.Modifiers;
+            Section(name);
+            GUILayout.Label($"Aim {m.AimSpeed * 100f:0}%   Fire rate {m.FireRate * 100f:0}%   " + $"Reload {m.ReloadSpeed * 100f:0}%   Spread +{m.ExtraSpread:0.0}°");
  
             WeaponFault faults = weapon.Faults;
             WeaponFault edited = faults;
@@ -337,6 +338,30 @@ public sealed class DebugMenu : MonoBehaviour
         if (GameSession.Instance != null) GameSession.Instance.EndLevel(won);
         NetworkManager.Singleton.SceneManager.LoadScene(_levelEndScene, LoadSceneMode.Single);
     }
+
+    private void DrawMinigames()
+    {
+        GUILayout.Label($"Difficulty: {_minigameDifficulty}   (Reload: tenths of a second)");
+        _minigameDifficulty = Mathf.RoundToInt(GUILayout.HorizontalSlider(_minigameDifficulty, 1, 30));
+
+        PlayerInteractor player = LocalInteractor();
+        if (MinigameHost.Instance == null || player == null)
+        {
+            GUILayout.Label("No MinigameHost or local player.");
+            return;
+        }
+
+        foreach (MinigameType type in System.Enum.GetValues(typeof(MinigameType)))
+        {
+            if (!GUILayout.Button(type.ToString())) continue;
+
+            SetOpen(false);
+            MinigameType t = type;
+            MinigameHost.Instance.Run(t, _minigameDifficulty, player,
+                onSuccess: () => Debug.Log($"Minigame {t}: success"),
+                onFail: () => Debug.Log($"Minigame {t}: failed"));
+        }
+    }
  
     // ----- small GUI helpers ---------------------------------------------------------
  
@@ -377,4 +402,11 @@ public sealed class DebugMenu : MonoBehaviour
     {
         Send = new ClientRpcSendParams { TargetClientIds = new List<ulong> { clientId } }
     };
+
+    private static PlayerInteractor LocalInteractor()
+    {
+        NetworkObject player = NetworkManager.Singleton != null && NetworkManager.Singleton.LocalClient != null
+            ? NetworkManager.Singleton.LocalClient.PlayerObject : null;
+        return player != null ? player.GetComponentInChildren<PlayerInteractor>() : null;
+    }
 }

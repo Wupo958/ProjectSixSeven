@@ -31,7 +31,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 8466984599611078745}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1270045396477497963
+--- !u!1 &2031037772026811175
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -39,48 +39,99 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1445184829679623676}
-  - component: {fileID: 449023965603192908}
-  - component: {fileID: 800848882069252850}
-  - component: {fileID: 8278060147284633032}
-  - component: {fileID: 6632808964627206099}
-  m_Layer: 3
-  m_Name: OilPoint
+  - component: {fileID: 6232954224891797486}
+  - component: {fileID: 7650678491985025988}
+  m_Layer: 0
+  m_Name: BoltDrips
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1445184829679623676
+--- !u!4 &6232954224891797486
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1270045396477497963}
+  m_GameObject: {fileID: 2031037772026811175}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.768, y: 1.254, z: 1.97}
-  m_LocalScale: {x: 0.2, y: 0.2, z: 0.2}
-  m_ConstrainProportionsScale: 1
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.791, y: 1.291, z: 3.367}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8466984599611078745}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &449023965603192908
+--- !u!114 &7650678491985025988
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2031037772026811175}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44a7115f28f793b449ed856b81429fb0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DripEffect
+  _task: {fileID: 0}
+  _material: {fileID: 0}
+  _dropSize: 0.04
+  _minRate: 1
+  _maxRate: 6
+  _spread: 0.08
+  _defaultFall: 1.5
+--- !u!1 &2248764706320203548
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8594170557438049683}
+  - component: {fileID: 4109598981197937693}
+  - component: {fileID: 2381967594084305151}
+  - component: {fileID: 8016429045584410271}
+  - component: {fileID: 4181079050281070932}
+  m_Layer: 3
+  m_Name: RustyCogs
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8594170557438049683
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2248764706320203548}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0.825, y: 1.476, z: 2.30718}
+  m_LocalScale: {x: 0.3, y: 0.3, z: 0.1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8466984599611078745}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
+--- !u!33 &4109598981197937693
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1270045396477497963}
-  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
---- !u!23 &800848882069252850
+  m_GameObject: {fileID: 2248764706320203548}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &2381967594084305151
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1270045396477497963}
+  m_GameObject: {fileID: 2248764706320203548}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -123,13 +174,13 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!135 &8278060147284633032
-SphereCollider:
+--- !u!65 &8016429045584410271
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1270045396477497963}
+  m_GameObject: {fileID: 2248764706320203548}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -142,26 +193,38 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.5
+  m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &6632808964627206099
+--- !u!114 &4181079050281070932
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1270045396477497963}
+  m_GameObject: {fileID: 2248764706320203548}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1b25ffab3cf96df4dafacd7857108af5, type: 3}
+  m_Script: {fileID: 11500000, guid: f2b2e51e41fd3094895c608a4f0b2d25, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WeaponMaintenancePoint
-  _weapon: {fileID: 0}
-  _requiredItem: {fileID: 11400000, guid: 46d0f3e3a54ec1a4e8e5ebe71ec4b4a4, type: 2}
-  _minigame: 3
+  m_EditorClassIdentifier: Assembly-CSharp::RustyCogsTask
+  _displayName: Rusty Cogs
+  _requiredItem: {fileID: 11400000, guid: e55df305e4bc55642be35e56d1538464, type: 2}
+  _minigame: 4
   _difficulty: 3
-  _action: Oil
-  _minWear: 0.05
+  _exclusive: 1
+  _minInterval: 60
+  _maxInterval: 120
+  _rampSeconds: 60
+  _activeVisual: {fileID: 0}
+  _onDue:
+    m_PersistentCalls:
+      m_Calls: []
+  _whileDue:
+    m_PersistentCalls:
+      m_Calls: []
+  _repeatEvery: 0
+  _weapon: {fileID: 0}
+  _maxSlowdown: 0.5
 --- !u!1 &3279289539651271636
 GameObject:
   m_ObjectHideFlags: 0
@@ -326,6 +389,7 @@ MonoBehaviour:
   _requiredItem: {fileID: 11400000, guid: 7da2f5dbdde984c4d80deea677654c57, type: 2}
   _minigame: 0
   _difficulty: 10
+  _exclusive: 1
   _activeVisual: {fileID: 0}
   _renderers: []
   _brokenMaterialOverride: {fileID: 2100000, guid: 3f80b21e875d8b44f806a0090c922b3a, type: 2}
@@ -490,10 +554,154 @@ MonoBehaviour:
   _requiredItem: {fileID: 11400000, guid: 7da2f5dbdde984c4d80deea677654c57, type: 2}
   _minigame: 0
   _difficulty: 10
+  _exclusive: 1
   _activeVisual: {fileID: 0}
   _renderers: []
   _brokenMaterialOverride: {fileID: 2100000, guid: 3f80b21e875d8b44f806a0090c922b3a, type: 2}
   _fault: 2
+--- !u!1 &5596877358950043675
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8312960558849740788}
+  - component: {fileID: 4305811821902461538}
+  - component: {fileID: 7882016828242461500}
+  - component: {fileID: 6373541310961139723}
+  - component: {fileID: 4877067803463815502}
+  m_Layer: 3
+  m_Name: LooseBolts
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8312960558849740788
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5596877358950043675}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0.825, y: 1.476, z: 3.348}
+  m_LocalScale: {x: 0.3, y: 0.3, z: 0.1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8466984599611078745}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
+--- !u!33 &4305811821902461538
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5596877358950043675}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &7882016828242461500
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5596877358950043675}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &6373541310961139723
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5596877358950043675}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &4877067803463815502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5596877358950043675}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b74dad1786ed4b64d8ffff07a13c2fe4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LooseBoltsTask
+  _displayName: Loose Bolts
+  _requiredItem: {fileID: 11400000, guid: f50b4ecf5e6314b4e822836615a512e0, type: 2}
+  _minigame: 6
+  _difficulty: 5
+  _exclusive: 1
+  _minInterval: 60
+  _maxInterval: 120
+  _rampSeconds: 60
+  _activeVisual: {fileID: 2031037772026811175}
+  _onDue:
+    m_PersistentCalls:
+      m_Calls: []
+  _whileDue:
+    m_PersistentCalls:
+      m_Calls: []
+  _repeatEvery: 0
+  _weapon: {fileID: 0}
+  _maxSlowdown: 0.5
 --- !u!1 &5953649606091247334
 GameObject:
   m_ObjectHideFlags: 0
@@ -685,6 +893,7 @@ MonoBehaviour:
   _requiredItem: {fileID: 11400000, guid: 7da2f5dbdde984c4d80deea677654c57, type: 2}
   _minigame: 0
   _difficulty: 10
+  _exclusive: 1
   _activeVisual: {fileID: 0}
   _renderers: []
   _brokenMaterialOverride: {fileID: 2100000, guid: 3f80b21e875d8b44f806a0090c922b3a, type: 2}
@@ -817,6 +1026,7 @@ MonoBehaviour:
   _requiredItem: {fileID: 11400000, guid: 7da2f5dbdde984c4d80deea677654c57, type: 2}
   _minigame: 0
   _difficulty: 10
+  _exclusive: 1
   _activeVisual: {fileID: 0}
   _renderers: []
   _brokenMaterialOverride: {fileID: 2100000, guid: 3f80b21e875d8b44f806a0090c922b3a, type: 2}
@@ -979,7 +1189,13 @@ PrefabInstance:
       addedObject: {fileID: 1627928094923808755}
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: f3e7a5152146bc84abaaa2a792d9a024, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1445184829679623676}
+      addedObject: {fileID: 8594170557438049683}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: f3e7a5152146bc84abaaa2a792d9a024, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8312960558849740788}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: f3e7a5152146bc84abaaa2a792d9a024, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6232954224891797486}
     - targetCorrespondingSourceObject: {fileID: -5460138236659632326, guid: f3e7a5152146bc84abaaa2a792d9a024, type: 3}
       insertIndex: -1
       addedObject: {fileID: 399680587416633800}
@@ -1322,9 +1538,6 @@ MonoBehaviour:
   _cameraAnchor: {fileID: 4959159571746989863}
   _projectilePrefab: {fileID: 6368186506939396444, guid: 7a2a2522329bdc14982433d7cc0f80cd, type: 3}
   _aimSendRate: 20
-  _onWearWarning:
-    m_PersistentCalls:
-      m_Calls: []
   _remoteAimSmoothing: 12
   _pitchUpKey: 37
   _pitchDownKey: 33

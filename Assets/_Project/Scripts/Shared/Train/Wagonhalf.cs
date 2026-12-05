@@ -16,6 +16,16 @@ public sealed class Wagonhalf : MonoBehaviour
     [Tooltip("Name shown in the train builder. Falls back to the prefab name.")]
     [SerializeField] private string _displayName;
 
+    [Header("Stats")]
+    [Tooltip("Data only for now (later e.g. fuel use or top speed). Unit up to the designers.")]
+    [SerializeField, Min(0f)] private float _weight = 10f;
+
+    [Tooltip("Price in the train builder. Data only for now.")]
+    [SerializeField, Min(0)] private int _cost = 100;
+
+    public float Weight => _weight;
+    public int Cost => _cost;
+
     public string DisplayName => string.IsNullOrWhiteSpace(_displayName) ? name : _displayName;
 
     public Transform[] SpawnAnchors => _spawnAnchors;
