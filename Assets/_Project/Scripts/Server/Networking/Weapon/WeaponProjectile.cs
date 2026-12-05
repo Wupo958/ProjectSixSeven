@@ -1,46 +1,90 @@
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
  
-//server-flown shell. Damage and speed come from the weapon that fired it
 public sealed class WeaponProjectile : NetworkBehaviour
 {
-    private Vector3 _direction;
-    private float _speed;
+    private static readonly Collider[] _overlap = new Collider[64];
+    private static readonly HashSet<IDamageable> _damaged = new HashSet<IDamageable>();
+ 
+    private Vector3 _velocity;
     private float _maxRange;
     private float _damage;
     private float _travelled;
-    private Vector3 _velocity;
-    private ulong shooterClientId = WeaponBase.NoOccupant;
-
-    public void Launch(Vector3 direction, float speed, float maxRange, float damage, Vector3 inherited, ulong shooter)
+    private ulong _shooterClientId = WeaponBase.NoOccupant;
+    private ItemDefinition _ammo;  
+ 
+    public void Launch(Vector3 direction, float speed, float maxRange, float damage,
+                       Vector3 inherited, ulong shooter, ItemDefinition ammo)
     {
-        shooterClientId = shooter;
         _velocity = direction.normalized * speed + inherited;
         _maxRange = maxRange;
         _damage = damage;
+        _shooterClientId = shooter;
+        _ammo = ammo;
     }
  
     private void Update()
     {
         if (!IsServer || _velocity.sqrMagnitude <= 0f) return;
-
+ 
         Vector3 step = _velocity * Time.deltaTime;
         float dist = step.magnitude;
         Vector3 dir = step / dist;
-
+ 
         if (Physics.Raycast(transform.position, dir, out RaycastHit hit, dist))
         {
-            IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
-            if (target != null)
-            {
-                target.ApplyDamage(_damage, hit.point, shooterClientId);
-            }
+            Impact(hit.collider, hit.point);
             if (NetworkObject.IsSpawned) NetworkObject.Despawn();
             return;
         }
-
+ 
         transform.position += step;
         _travelled += dist;
         if (_travelled > _maxRange && NetworkObject.IsSpawned) NetworkObject.Despawn();
+    }
+ 
+    private void Impact(Collider hitCollider, Vector3 point)
+    {
+        float radius = _ammo != null ? _ammo.ExplosionRadius : 0f;
+ 
+        if (radius > 0f)
+        {
+            Explode(point, radius);
+        }
+        else
+        {
+            IDamageable target = hitCollider.GetComponentInParent<IDamageable>();
+            if (target != null) Hit(target, point);
+        }
+ 
+        if (TrainWeapons.Instance != null) TrainWeapons.Instance.PlayImpact(_ammo, point);
+    }
+ 
+    private void Explode(Vector3 center, float radius)
+    {
+        int count = Physics.OverlapSphereNonAlloc(center, radius, _overlap, ~0, QueryTriggerInteraction.Collide);
+ 
+        _damaged.Clear();
+        for (int i = 0; i < count; i++)
+        {
+            IDamageable target = _overlap[i].GetComponentInParent<IDamageable>();
+            if (target != null && _damaged.Add(target)) Hit(target, center);
+        }
+        _damaged.Clear();
+    }
+ 
+    private void Hit(IDamageable target, Vector3 point)
+    {
+        bool armorPiercing = _ammo != null && _ammo.ArmorPiercing;
+        target.ApplyDamage(_damage, point, _shooterClientId, armorPiercing);
+ 
+        StatusEffect effect = _ammo != null ? _ammo.HitEffect : null;
+        if (effect == null || !(target is Component component)) return;
+ 
+        if (component.GetComponent<PlayerHealth>() != null) return;
+ 
+        StatusEffectReceiver receiver = component.GetComponent<StatusEffectReceiver>();
+        if (receiver != null) receiver.Apply(effect, _shooterClientId);
     }
 }

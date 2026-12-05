@@ -1,5 +1,6 @@
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.Events;
 
 public abstract class MaintenanceTask : MinigameStation
 {
@@ -14,6 +15,16 @@ public abstract class MaintenanceTask : MinigameStation
  
     [Tooltip("Optional object shown only while the task is due (dripping oil, rattling plate, ...).")]
     [SerializeField] private GameObject _activeVisual;
+
+    [Header("Hooks (e.g. sounds)")]
+    [Tooltip("Called on every machine when the task becomes due.")]
+    [SerializeField] private UnityEvent _onDue;
+
+    [Tooltip("Called on every machine every Repeat Every seconds while due (squeaking, clattering). 0 = off.")]
+    [SerializeField] private UnityEvent _whileDue;
+    [SerializeField, Min(0f)] private float _repeatEvery = 0f;
+
+    private float _nextRepeat;
  
     private double _activeSince = -1.0;
     private double _nextDue = -1.0;
@@ -38,6 +49,12 @@ public abstract class MaintenanceTask : MinigameStation
         if (_activeVisual != null) _activeVisual.SetActive(active);
         if (!active && IsServer) ScheduleNext();
  
+        if (active && !IsActive)
+        {
+            _onDue?.Invoke();
+            _nextRepeat = Time.time + _repeatEvery;
+        }
+
         SetActiveState(active);
     }
  
@@ -51,6 +68,12 @@ public abstract class MaintenanceTask : MinigameStation
     protected override void Update()
     {
         base.Update();
+
+        if (IsActive && _repeatEvery > 0f && Time.time >= _nextRepeat)
+        {
+            _nextRepeat = Time.time + _repeatEvery;
+            _whileDue?.Invoke();
+        }
  
         if (!IsServer || IsActive || Hub == null || !Hub.IsSpawned || StationIndex < 0) return;
  
