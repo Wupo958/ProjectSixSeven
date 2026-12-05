@@ -14,12 +14,16 @@ public sealed class StationHub : NetworkBehaviour
     private readonly NetworkList<double> _activeSince = new NetworkList<double>();
     private readonly Dictionary<int, Action<bool>> _pending = new Dictionary<int, Action<bool>>();
     private MinigameStation[] _stations = Array.Empty<MinigameStation>();
+
+    private readonly NetworkList<bool> _boxDestroyed = new NetworkList<bool>();
+    private ItemSourceBox[] _boxes = Array.Empty<ItemSourceBox>();
  
     public override void OnNetworkSpawn()
     {
         Instance = this;
         if (IsServer) NetworkManager.OnClientDisconnectCallback += OnClientLeft;
         _activeSince.OnListChanged += OnActiveChanged;
+        _boxDestroyed.OnListChanged += OnBoxesChanged;
         Rebind();
     }
  
@@ -27,6 +31,7 @@ public sealed class StationHub : NetworkBehaviour
     {
         if (IsServer && NetworkManager != null) NetworkManager.OnClientDisconnectCallback -= OnClientLeft;
         _activeSince.OnListChanged -= OnActiveChanged;
+        _boxDestroyed.OnListChanged -= OnBoxesChanged;
         if (Instance == this) Instance = null;
     }
  
@@ -46,6 +51,17 @@ public sealed class StationHub : NetworkBehaviour
                 _activeSince.Add(-1.0);
             }
         }
+
+        _boxes = GetComponentsInChildren<ItemSourceBox>(true);
+        for (int i = 0; i < _boxes.Length; i++) _boxes[i].BindBox(this, i);
+
+        if (IsSpawned && IsServer)
+        {
+            _boxDestroyed.Clear();
+            for (int i = 0; i < _boxes.Length; i++) _boxDestroyed.Add(false);
+        }
+
+        ApplyAllBoxes();
  
         ApplyAllStates();
     }
@@ -143,5 +159,33 @@ public sealed class StationHub : NetworkBehaviour
     public void FailedServerRpc(int i)
     {
         if (i >= 0 && i < _stations.Length && _stations[i] != null) _stations[i].OnFailedServer();
+    }
+
+    // ----- events --------------------------------------------------------------
+
+    public void SendEvent(int i, int code)
+    {
+        if (IsServer && IsSpawned) EventClientRpc(i, code);
+    }
+
+    [ClientRpc]
+    private void EventClientRpc(int i, int code)
+    {
+        if (i >= 0 && i < _stations.Length && _stations[i] != null) _stations[i].OnStationEvent(code);
+    }
+
+    // ----- supply boxes (ItemSourceBox on the train) ------------------------------
+
+    public void DestroyBox(int i)
+    {
+        if (IsServer && i >= 0 && i < _boxDestroyed.Count) _boxDestroyed[i] = true;
+    }
+
+    private void OnBoxesChanged(NetworkListEvent<bool> change) => ApplyAllBoxes();
+
+    private void ApplyAllBoxes()
+    {
+        for (int i = 0; i < _boxes.Length; i++)
+            if (_boxes[i] != null) _boxes[i].SetDestroyed(i < _boxDestroyed.Count && _boxDestroyed[i]);
     }
 }
