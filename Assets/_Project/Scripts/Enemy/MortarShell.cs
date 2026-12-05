@@ -53,7 +53,7 @@ public class MortarShell : NetworkBehaviour, IDamageable
         transform.rotation = Quaternion.LookRotation(velocity);
     }
 
-    public void ApplyDamage(float amount, Vector3 hitPoint, ulong attackerClientId)
+    public void ApplyDamage(float amount, Vector3 hitPoint, ulong attackerClientId, bool ignoreArmor = false)
     {
         if (!IsServer || hasExploded)
         {

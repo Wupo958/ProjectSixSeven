@@ -34,6 +34,10 @@ public sealed class WeaponDefinition : ScriptableObject
 
     [Tooltip("Rounds added per ammo item loaded. 1 for shell-fed guns, 100 for a belt/clip")]
     public int RoundsPerAmmoItem = 1;
+
+    [Header("Reload")]
+    [Tooltip("Seconds to load one ammo item (the Reload minigame). Loose Bolts makes it longer. 0 = instant.")]
+    [Min(0f)] public float ReloadTime = 2f;
  
     [Header("Projectile")]
     [Tooltip("Metres per second")]
@@ -58,10 +62,6 @@ public sealed class WeaponDefinition : ScriptableObject
     public bool LimitYaw = false;
     public float YawMin = -180f;
     public float YawMax = 180f;
-
-    [Header("Wear")]
-    [Tooltip("Wear gained per minute just from time passing. 0.1 = fails after 10 minutes without maintenance.")]
-    [Range(0f, 1f)] public float WearPerMinute = 0.1f;
 
     [Tooltip("Extra wear per shot. 0.001 = 1000 shots from new to failure.")]
     [Range(0f, 0.1f)] public float WearPerShot = 0.001f;
