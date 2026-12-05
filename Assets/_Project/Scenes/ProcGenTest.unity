@@ -423,8 +423,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 1200, y: -3, z: -200}
-  m_LocalScale: {x: 600, y: 1, z: 600}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 10000, y: 1, z: 10000}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -6302,8 +6302,8 @@ MonoBehaviour:
   groupSpread: 25
   useSceneEnemiesOnFirstLevel: 1
   enemyTypes:
-  - {fileID: 1909479312747434536, guid: 33241a2d8d7f4924d8e6646cab40a7cf, type: 3}
-  - {fileID: 1909479312747434536, guid: 33241a2d8d7f4924d8e6646cab40a7cf, type: 3}
+  - {fileID: 6740954811937634704, guid: 314016a2122e9494192079721ea1a1f2, type: 3}
+  - {fileID: 2148609335695248584, guid: 6c11299d447a1b5439582d725069a721, type: 3}
   minPoolSize: 2
   maxPoolSize: 3
   waveInterval: 30

@@ -407,9 +407,35 @@ public sealed class TrainHealth : NetworkBehaviour
 
     public int NearestTarget(Vector3 position)
     {
+        return NearestTargetFrom(position, 0);
+    }
+
+    public int NearestWagonTarget(Vector3 position)
+    {
+        return NearestTargetFrom(position, 1);
+    }
+
+    public int LowestHpWagonTarget()
+    {
+        int best = -1;
+        int bestHp = int.MaxValue;
+        for (int i = 1; i < TargetCount; i++)
+        {
+            if (IsTargetAlive(i) && TargetHp(i) < bestHp)
+            {
+                best = i;
+                bestHp = TargetHp(i);
+            }
+        }
+
+        return best;
+    }
+
+    private int NearestTargetFrom(Vector3 position, int firstTarget)
+    {
         int best = -1;
         float bestDistance = float.MaxValue;
-        for (int i = 0; i < TargetCount; i++)
+        for (int i = firstTarget; i < TargetCount; i++)
         {
             if (!IsTargetAlive(i))
             {
