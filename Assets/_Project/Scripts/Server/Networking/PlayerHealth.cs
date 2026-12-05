@@ -164,6 +164,12 @@ public sealed class PlayerHealth : NetworkBehaviour, IDamageable
  
         if (_respawnDelay > 0f) StartCoroutine(RespawnAfterDelay());
     }
+
+    public void Heal(int amount)
+    {
+        if (!IsServer || !IsSpawned || _dead.Value || amount <= 0) return;
+        _health.Value = Mathf.Min(_maxHealth, _health.Value + amount);
+    }
  
     [ServerRpc]
     private void KillSelfServerRpc() => Kill("fell off the train");

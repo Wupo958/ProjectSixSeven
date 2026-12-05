@@ -43,6 +43,13 @@ public sealed class ItemDefinition : ScriptableObject
     [Tooltip("Carrying it slows the player down (and can block jumping). Tuned on the player's Player Inventory.")]
     public bool Heavy;
 
+    [Header("Abilities")]
+    [Tooltip("Used with [LMB] while held. Optional.")]
+    public ItemAbility PrimaryAbility;
+
+    [Tooltip("Used with [RMB] while held. Optional.")]
+    public ItemAbility SecondaryAbility;
+
     [Header("Ammo only")]
     [Tooltip("Which weapon this fits, e.g. \"LightAmmo\" or \"HeavyAmmo\". Must match the weapon's Accepted Ammo Tag.")]
     public string AmmoTag = "";
