@@ -222,6 +222,7 @@ public sealed class GameSession : NetworkBehaviour
         {
             teamResources.Value += currentRoute.Value.Payout;
             GenerateRouteOptions();
+            TrainConfig.Instance.RollOffers();
             MissionWonRpc();
         }
     }
