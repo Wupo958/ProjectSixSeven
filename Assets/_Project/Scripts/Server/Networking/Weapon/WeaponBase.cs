@@ -1,9 +1,9 @@
+using System;
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
-using System;
-using UnityEngine.Events;
 using Random = UnityEngine.Random;
-
+ 
 [Flags]
 public enum WeaponFault
 {
@@ -11,6 +11,16 @@ public enum WeaponFault
     PitchLocked = 1,    
     YawLocked = 2,     
     TriggerJammed = 4  
+}
+ 
+public struct WeaponModifiers
+{
+    public float AimSpeed;
+    public float FireRate;
+    public float ReloadSpeed;
+    public float ExtraSpread;
+ 
+    public static WeaponModifiers None => new WeaponModifiers { AimSpeed = 1f, FireRate = 1f, ReloadSpeed = 1f };
 }
  
 public abstract class WeaponBase : MonoBehaviour
@@ -45,12 +55,6 @@ public abstract class WeaponBase : MonoBehaviour
     [Header("Networking")]
     [Tooltip("How many times per second the gunner's aim is sent to the server.")]
     [SerializeField] private float _aimSendRate = 20f;
-
-    [Header("Wear")]
-    [Tooltip("Called on every machine when wear reaches the definition's Warning Wear, e.g. to play a squeak.")]
-    [SerializeField] private UnityEvent _onWearWarning;
-
-    private bool _wearWarned;
  
     [SerializeField] private float _remoteAimSmoothing = 12f;
  
@@ -62,7 +66,11 @@ public abstract class WeaponBase : MonoBehaviour
     protected float Yaw;
     private float _nextAimSend;
     private float _nextShotTime;
-
+ 
+    private readonly List<WeaponMaintenanceTask> _modifierSources = new List<WeaponMaintenanceTask>();
+    private WeaponModifiers _modifiers = WeaponModifiers.None;
+    private int _modifiersFrame = -1;
+ 
     public static WeaponBase LocalManned { get; private set; }
     public ItemDefinition LoadedAmmo => ItemRegistry.Active != null ? ItemRegistry.Active.Get(State.AmmoItemId) : null;
     public virtual string HudReadout => null;
@@ -93,23 +101,42 @@ public abstract class WeaponBase : MonoBehaviour
  
     public PlayerInteractor LocalGunner { get; private set; }
     public bool IsLocalGunner => LocalGunner != null;
-
-    public float Wear => IsSpawned ? _hub.WearOf(_index) : 0f;
-    public bool IsJammed => Wear >= 1f;
+ 
     public WeaponFault Faults => (WeaponFault)State.Faults;
     public bool HasFault(WeaponFault fault) => (Faults & fault) != 0;
-
-    public event Action<WeaponBase> WearWarning;
-
-    protected float PitchSpeed => HasFault(WeaponFault.PitchLocked) ? 0f : _definition.PitchSpeed * AimSpeedFactor;
-    protected float YawSpeed => HasFault(WeaponFault.YawLocked) ? 0f : _definition.YawSpeed * AimSpeedFactor;
-    private float AimSpeedFactor => IsJammed ? 0f : Mathf.Lerp(1f, _definition.MinAimSpeed, Wear);
-
-    public void RequestMaintenance() { if (IsSpawned) _hub.MaintainServerRpc(_index); }
+ 
+    protected float PitchSpeed => HasFault(WeaponFault.PitchLocked) ? 0f : _definition.PitchSpeed * Modifiers.AimSpeed;
+    protected float YawSpeed => HasFault(WeaponFault.YawLocked) ? 0f : _definition.YawSpeed * Modifiers.AimSpeed;
+ 
+    public float ReloadDuration =>
+        _definition != null ? _definition.ReloadTime / Mathf.Max(0.05f, Modifiers.ReloadSpeed) : 0f;
+ 
     public void SetFaultsServer(WeaponFault faults) { if (IsSpawned) _hub.SetFaults(_index, (int)faults); }
-
-    public void DebugAddWear(float amount) { if (IsSpawned) _hub.DebugAddWearServerRpc(_index, amount); }
     public void DebugSetFaults(WeaponFault faults) { if (IsSpawned) _hub.DebugSetFaultsServerRpc(_index, (int)faults); }
+ 
+    // ----- maintenance tasks ---------------------------------------------------
+ 
+    public WeaponModifiers Modifiers
+    {
+        get
+        {
+            if (_modifiersFrame != Time.frameCount)
+            {
+                _modifiersFrame = Time.frameCount;
+                _modifiers = WeaponModifiers.None;
+                foreach (WeaponMaintenanceTask task in _modifierSources)
+                    if (task != null) task.ModifyWeapon(ref _modifiers);
+            }
+            return _modifiers;
+        }
+    }
+ 
+    public void AddModifierSource(WeaponMaintenanceTask task)
+    {
+        if (task != null && !_modifierSources.Contains(task)) _modifierSources.Add(task);
+    }
+ 
+    public void RemoveModifierSource(WeaponMaintenanceTask task) => _modifierSources.Remove(task);
  
     protected virtual void Awake()
     {
@@ -162,7 +189,7 @@ public abstract class WeaponBase : MonoBehaviour
  
     protected bool CanFireNow()
     {
-        if (IsJammed || HasFault(WeaponFault.TriggerJammed)) return false;
+        if (HasFault(WeaponFault.TriggerJammed)) return false;
         if (_definition == null || Loaded <= 0) return false;
         return Time.time >= _nextShotTime;
     }
@@ -171,9 +198,10 @@ public abstract class WeaponBase : MonoBehaviour
     {
         if (!IsSpawned || !CanFireNow()) return;
  
-        _nextShotTime = _definition.FireMode == FireMode.Automatic
-            ? Time.time + 60f / Mathf.Max(1f, _definition.RoundsPerMinute)
-            : Time.time + 0.25f;
+        float interval = _definition.FireMode == FireMode.Automatic
+            ? 60f / Mathf.Max(1f, _definition.RoundsPerMinute)
+            : 0.25f;
+        _nextShotTime = Time.time + interval / Mathf.Max(0.05f, Modifiers.FireRate);
  
         _hub.FireServerRpc(_index);
  
@@ -184,7 +212,7 @@ public abstract class WeaponBase : MonoBehaviour
     {
         if (_definition == null || _projectilePrefab == null || _muzzle == null) return;
  
-        Vector3 dir = ApplySpread(_muzzle.forward, _definition.BulletSpread);
+        Vector3 dir = ApplySpread(_muzzle.forward, _definition.BulletSpread + Modifiers.ExtraSpread);
  
         GameObject go = Instantiate(_projectilePrefab, _muzzle.position, Quaternion.LookRotation(dir));
         go.GetComponent<NetworkObject>().Spawn(destroyWithScene: true);
@@ -210,8 +238,6 @@ public abstract class WeaponBase : MonoBehaviour
     protected virtual void Update()
     {
         if (_definition == null || !IsSpawned) return;
-
-        CheckWearWarning();
  
         if (IsLocalGunner)
         {
@@ -227,17 +253,6 @@ public abstract class WeaponBase : MonoBehaviour
             Yaw = Mathf.LerpAngle(Yaw, s.Yaw, t);
             ApplyAim(Pitch, Yaw);
         }
-    }
-
-    private void CheckWearWarning()
-    {
-        bool warn = Wear >= _definition.WarningWear;
-        if (warn && !_wearWarned)
-        {
-            _onWearWarning?.Invoke();
-            WearWarning?.Invoke(this);
-        }
-        _wearWarned = warn;
     }
  
     protected abstract void HandleGunnerInput(float dt);

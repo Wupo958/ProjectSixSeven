@@ -55,8 +55,7 @@ public sealed class WeaponStation : Interactable
         ItemDefinition held = player.Inventory != null ? player.Inventory.Held : null;
         if (_weapon.NeedsAmmo && _weapon.AcceptsAmmo(held))
         {
-            _weapon.LoadAmmo(held);
-            player.Inventory.ConsumeHeld();
+            StartReload(player, held);
             return;
         }
  
@@ -71,6 +70,29 @@ public sealed class WeaponStation : Interactable
         {
             Dismount();
         }
+    }
+
+    private void StartReload(PlayerInteractor player, ItemDefinition ammo)
+    {
+        float seconds = _weapon.ReloadDuration;
+        if (seconds <= 0f || MinigameHost.Instance == null)
+        {
+            Load(player, ammo);
+            return;
+        }
+
+        MinigameHost.Instance.Run(MinigameType.Reload, Mathf.Max(1, Mathf.RoundToInt(seconds * 10f)), player,
+            onSuccess: () =>
+            {
+                if (player.Inventory == null || player.Inventory.Held != ammo || !_weapon.NeedsAmmo) return;
+                Load(player, ammo);
+            });
+    }
+
+    private void Load(PlayerInteractor player, ItemDefinition ammo)
+    {
+        _weapon.LoadAmmo(ammo);
+        player.Inventory.ConsumeHeld();
     }
  
     private void Mount(PlayerInteractor player)
