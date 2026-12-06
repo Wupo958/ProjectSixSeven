@@ -1,61 +1,98 @@
 using UnityEngine;
- 
-public sealed class ItemSourceBox : Interactable
+
+public class ItemSourceBox : Interactable
 {
     [SerializeField] private ItemDefinition _item;
- 
-    [Tooltip("Verb shown in the prompt.")]
     [SerializeField] private string _verb = "Take";
- 
-    [Tooltip("How many storage slots this box counts as when a fire makes stored ammo explode.")]
     [SerializeField, Min(1)] private int _storageSlots = 1;
- 
-    private StationHub _hub;
-    private int _index = -1;
-    private bool _destroyed;
- 
-    public ItemDefinition Item => _item;
-    public int StorageSlots => _storageSlots;
- 
-    // ----- interaction -------------------------------------------------------------
- 
+
+    private StationHub hub;
+    private int index = -1;
+    private bool isDestroyed;
+
+    public ItemDefinition Item
+    {
+        get
+        {
+            return _item;
+        }
+    }
+
+    public int StorageSlots
+    {
+        get
+        {
+            return _storageSlots;
+        }
+    }
+
     public override bool CanInteract(PlayerInteractor player)
     {
-        return _item != null && player.Inventory != null && !player.Inventory.HasItem;
+        return true;
     }
- 
+
     public override string GetPrompt(PlayerInteractor player)
     {
-        if (_item == null) return string.Empty;
- 
-        if (player.Inventory != null && player.Inventory.HasItem)
-            return $"Hands full ({player.Inventory.Held.DisplayName})";
- 
-        return $"[E] {_verb} {_item.DisplayName}";
+        PlayerInventory inventory = player.Inventory;
+
+        if (IsHoldingOwnItem(inventory))
+        {
+            return GameInput.KeyLabel("Interact") + " Put back " + _item.DisplayName;
+        }
+
+        if (inventory.HasItem)
+        {
+            return GameInput.KeyLabel("Interact") + " Swap " + inventory.Held.DisplayName + " for " + _item.DisplayName;
+        }
+
+        return GameInput.KeyLabel("Interact") + " " + _verb + " " + _item.DisplayName;
     }
- 
+
     public override void Interact(PlayerInteractor player)
     {
-        player.Inventory?.TryPickUp(_item);
+        PlayerInventory inventory = player.Inventory;
+
+        if (IsHoldingOwnItem(inventory))
+        {
+            inventory.ConsumeHeld();
+            return;
+        }
+
+        if (inventory.HasItem)
+        {
+            inventory.Drop();
+        }
+
+        inventory.TryPickUp(_item);
     }
- 
-    // ----- destruction (boxes on the train) -------------------------------------------
- 
-    public void BindBox(StationHub hub, int index)
+
+    public void BindBox(StationHub stationHub, int boxIndex)
     {
-        _hub = hub;
-        _index = index;
+        hub = stationHub;
+        index = boxIndex;
     }
- 
+
     public void DestroyServer()
     {
-        if (_hub != null && _index >= 0) _hub.DestroyBox(_index);
+        if (hub != null && index >= 0)
+        {
+            hub.DestroyBox(index);
+        }
     }
- 
+
     public void SetDestroyed(bool destroyed)
     {
-        if (destroyed == _destroyed) return;
-        _destroyed = destroyed;
+        if (destroyed == isDestroyed)
+        {
+            return;
+        }
+
+        isDestroyed = destroyed;
         gameObject.SetActive(!destroyed);
+    }
+
+    private bool IsHoldingOwnItem(PlayerInventory inventory)
+    {
+        return inventory.Held == _item;
     }
 }
