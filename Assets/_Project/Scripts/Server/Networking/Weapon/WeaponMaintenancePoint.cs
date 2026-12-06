@@ -41,7 +41,7 @@ public sealed class WeaponMaintenancePoint : Interactable
  
         string state = _weapon.IsJammed ? "FAILED" : $"wear {Mathf.RoundToInt(_weapon.Wear * 100f)}%";
         if (!HasItem(player)) return $"{WeaponName} ({state}) - requires {_requiredItem.DisplayName}";
-        return $"[E] {_action} {WeaponName} ({state})";
+        return GameInput.KeyLabel("Interact") + " " + _action + " " + WeaponName + " (" + state + ")";
     }
  
     public override void Interact(PlayerInteractor player)

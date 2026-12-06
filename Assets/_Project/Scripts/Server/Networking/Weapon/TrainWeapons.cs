@@ -143,7 +143,7 @@ public sealed class TrainWeapons : NetworkBehaviour
         s.Loaded -= 1;
         SetWear(ref s, WearOf(i) + _weapons[i].Definition.WearPerShot);
         _states[i] = s;
-        _weapons[i].SpawnProjectile(s.AmmoMultiplier, s.Occupant);
+        _weapons[i].SpawnProjectile(s.AmmoMultiplier, s.AmmoItemId, s.Occupant);
     }
  
     private void OnClientLeft(ulong clientId)

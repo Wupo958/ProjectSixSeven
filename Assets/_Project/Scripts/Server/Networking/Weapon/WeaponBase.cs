@@ -180,10 +180,11 @@ public abstract class WeaponBase : MonoBehaviour
         Pitch = ClampPitch(Pitch + _definition.Recoil);
     }
  
-    public void SpawnProjectile(float ammoMultiplier, ulong shooterClientId)
+    public void SpawnProjectile(float ammoMultiplier, int ammoItemId, ulong shooterClientId)
     {
         if (_definition == null || _projectilePrefab == null || _muzzle == null) return;
- 
+
+        ItemDefinition ammo = ItemRegistry.Active.Get(ammoItemId);
         Vector3 dir = ApplySpread(_muzzle.forward, _definition.BulletSpread);
  
         GameObject go = Instantiate(_projectilePrefab, _muzzle.position, Quaternion.LookRotation(dir));
@@ -194,7 +195,8 @@ public abstract class WeaponBase : MonoBehaviour
             _definition.Range,
             _definition.Damage * ammoMultiplier,
             TrainHealth.Instance.Velocity,
-            shooterClientId);
+            shooterClientId,
+            ammo);
     }
  
     private static Vector3 ApplySpread(Vector3 forward, float degrees)
@@ -215,7 +217,11 @@ public abstract class WeaponBase : MonoBehaviour
  
         if (IsLocalGunner)
         {
-            HandleGunnerInput(Time.deltaTime);
+            if (!PauseMenu.IsOpen)
+            {
+                HandleGunnerInput(Time.deltaTime);
+            }
+
             ApplyAim(Pitch, Yaw);
             PushAimToServer();
         }

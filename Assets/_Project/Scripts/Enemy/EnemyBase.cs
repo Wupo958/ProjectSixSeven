@@ -178,9 +178,24 @@ public abstract class EnemyBase : NetworkBehaviour, IDamageable
             return;
         }
 
-        lastAttackerClientId = attackerClientId;
         float damageAfterArmor = amount * (1f - armor / 100f);
-        health -= damageAfterArmor;
+        TakeDamage(damageAfterArmor, attackerClientId);
+    }
+
+    public void ApplyPiercingDamage(float amount, Vector3 hitPoint, ulong attackerClientId)
+    {
+        if (!IsServer || !IsSpawned)
+        {
+            return;
+        }
+
+        TakeDamage(amount, attackerClientId);
+    }
+
+    private void TakeDamage(float damage, ulong attackerClientId)
+    {
+        lastAttackerClientId = attackerClientId;
+        health -= damage;
 
         if (health <= 0f)
         {
@@ -188,7 +203,7 @@ public abstract class EnemyBase : NetworkBehaviour, IDamageable
         }
         else
         {
-            OnDamaged(damageAfterArmor);
+            OnDamaged(damage);
         }
     }
 

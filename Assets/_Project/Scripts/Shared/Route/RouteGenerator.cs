@@ -25,6 +25,12 @@ public sealed class RouteGenerator
     [SerializeField] private int _startWaveSize = 1;
     [SerializeField] private int _startEnemyPoolSize = 1;
 
+    [SerializeField, Min(0)] private int flatPayout = 0;
+    [SerializeField, Min(0f)] private float payoutMultiplier = 1f;
+    [SerializeField, Min(0f)] private float payoutPerEnemyPoolSlot = 1f;
+    [SerializeField, Min(0f)] private float payoutPerDistinctEnemyType = 1f;
+    [SerializeField, Min(0f)] private float payoutPerCargoWagon = 1f;
+
     public RouteOption CreateStart(System.Random rng, int enemyTypeCount)
     {
         return Create(rng, _startLength, _startWaveInterval, _startWaveSize, _startEnemyPoolSize, enemyTypeCount);
@@ -71,14 +77,17 @@ public sealed class RouteGenerator
         return pool;
     }
 
-    public static int CalculateBasePayout(RouteOption route, int cargoWagons)
+    public int CalculateBasePayout(RouteOption route, int cargoWagons)
     {
         float lengthKm = route.Length / 1000f;
-        int poolFactor = route.EnemyPool.Length + route.DistinctEnemyTypes + cargoWagons;
-        return Mathf.FloorToInt(lengthKm * route.WavesPerMinute * poolFactor);
+        float poolFactor = route.EnemyPool.Length * payoutPerEnemyPoolSlot
+            + route.DistinctEnemyTypes * payoutPerDistinctEnemyType
+            + cargoWagons * payoutPerCargoWagon;
+        float scaledPayout = lengthKm * route.WavesPerMinute * poolFactor * payoutMultiplier;
+        return flatPayout + Mathf.FloorToInt(scaledPayout);
     }
 
-    private static RouteOption Create(System.Random rng, float length, float waveInterval, int waveSize, int poolSize, int enemyTypeCount)
+    private RouteOption Create(System.Random rng, float length, float waveInterval, int waveSize, int poolSize, int enemyTypeCount)
     {
         RouteOption route = new RouteOption
         {

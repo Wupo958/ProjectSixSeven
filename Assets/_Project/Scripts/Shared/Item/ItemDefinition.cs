@@ -50,6 +50,25 @@ public sealed class ItemDefinition : ScriptableObject
     [Tooltip("Ammo type (Explosive, Armor Piercing, ...) as a multiplier on the weapon's base damage.")]
     public float AmmoDamageMultiplier = 1f;
 
+    [SerializeField] private bool ignoresArmor;
+    [SerializeField] private StatusEffect hitEffect;
+
+    public bool IgnoresArmor
+    {
+        get
+        {
+            return ignoresArmor;
+        }
+    }
+
+    public StatusEffect HitEffect
+    {
+        get
+        {
+            return hitEffect;
+        }
+    }
+
     //remembers which type the defaults were last filled in for, so changing the type applies them once without undoing later manual tweaks.
     [SerializeField, HideInInspector] private ItemType _defaultsAppliedFor = (ItemType)(-1);
 

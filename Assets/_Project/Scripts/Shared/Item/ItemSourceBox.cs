@@ -1,31 +1,52 @@
 using UnityEngine;
- 
-//a crate that hands out an unlimited supply of one item.
-//put it on the box mesh (needs a collider) and pick the item in the Inspector.
-public sealed class ItemSourceBox : Interactable
+
+public class ItemSourceBox : Interactable
 {
     [SerializeField] private ItemDefinition _item;
- 
-    [Tooltip("Verb shown in the prompt")]
     [SerializeField] private string _verb = "Take";
- 
+
     public override bool CanInteract(PlayerInteractor player)
     {
-        return _item != null && player.Inventory != null && !player.Inventory.HasItem;
+        return true;
     }
- 
+
     public override string GetPrompt(PlayerInteractor player)
     {
-        if (_item == null) return string.Empty;
- 
-        if (player.Inventory != null && player.Inventory.HasItem)
-            return $"Hands full ({player.Inventory.Held.DisplayName})";
- 
-        return $"[E] {_verb} {_item.DisplayName}";
+        PlayerInventory inventory = player.Inventory;
+
+        if (IsHoldingOwnItem(inventory))
+        {
+            return GameInput.KeyLabel("Interact") + " Put back " + _item.DisplayName;
+        }
+
+        if (inventory.HasItem)
+        {
+            return GameInput.KeyLabel("Interact") + " Swap " + inventory.Held.DisplayName + " for " + _item.DisplayName;
+        }
+
+        return GameInput.KeyLabel("Interact") + " " + _verb + " " + _item.DisplayName;
     }
- 
+
     public override void Interact(PlayerInteractor player)
     {
-        player.Inventory?.TryPickUp(_item);
+        PlayerInventory inventory = player.Inventory;
+
+        if (IsHoldingOwnItem(inventory))
+        {
+            inventory.ConsumeHeld();
+            return;
+        }
+
+        if (inventory.HasItem)
+        {
+            inventory.Drop();
+        }
+
+        inventory.TryPickUp(_item);
+    }
+
+    private bool IsHoldingOwnItem(PlayerInventory inventory)
+    {
+        return inventory.Held == _item;
     }
 }

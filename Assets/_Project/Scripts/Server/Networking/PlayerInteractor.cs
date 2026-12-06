@@ -13,10 +13,6 @@ public sealed class PlayerInteractor : NetworkBehaviour
     [SerializeField] private float _aimRadius = 0.1f;
     [SerializeField] private LayerMask _mask = ~0;
  
-    [Header("Input")]
-    [SerializeField] private Key _interactKey = Key.E;
-    [SerializeField] private Key _dropKey = Key.Q;
- 
     [Header("Dropping & throwing")]
     [Tooltip("Tap [Q] shorter than this to drop; hold longer to aim and throw.")]
     [SerializeField] private float _throwHoldThreshold = 0.2f;
@@ -49,6 +45,8 @@ public sealed class PlayerInteractor : NetworkBehaviour
     private Interactable _current;
     private WorldItem _catchable;
     private float _dropPressedAt = -1f;
+    private InputAction interactAction;
+    private InputAction dropAction;
 
     public Interactable Current => _current;
     public PlayerInventory Inventory => _inventory;
@@ -64,6 +62,8 @@ public sealed class PlayerInteractor : NetworkBehaviour
     private void Awake()
     {
         _inventory = GetComponent<PlayerInventory>();
+        interactAction = GameInput.Get("Interact");
+        dropAction = GameInput.Get("Drop");
         if (_rayOrigin == null && Camera.main != null) _rayOrigin = Camera.main.transform;
         if (_promptLabel == null) _promptLabel = PromptLabel.Instance;
     }
@@ -72,7 +72,7 @@ public sealed class PlayerInteractor : NetworkBehaviour
     {
         if (!IsOwner) return;
  
-        if (Busy)
+        if (Busy || PauseMenu.IsOpen)
         {
             CancelThrow();
             SetPrompt(string.Empty);
@@ -82,19 +82,19 @@ public sealed class PlayerInteractor : NetworkBehaviour
         _current = FindTarget();
         _catchable = _rayOrigin != null ? WorldItem.FindCatchable(_rayOrigin.position, _catchRange) : null;
  
-        Keyboard kb = Keyboard.current;
-        if (kb != null)
-        {
-            HandleInteract(kb);
-            HandleDropAndThrow(kb);
-        }
+        HandleInteract();
+        HandleDropAndThrow();
  
         UpdatePrompt();
     }
 
-    private void HandleInteract(Keyboard kb)
+    private void HandleInteract()
     {
-        if (!kb[_interactKey].wasPressedThisFrame) return;
+        if (!interactAction.WasPressedThisFrame())
+        {
+            return;
+        }
+
         if (MinigameHost.Instance != null && MinigameHost.Instance.FinishedThisFrame) return;
  
         //catching is time-critical, so a flying item in reach comes first
@@ -107,7 +107,7 @@ public sealed class PlayerInteractor : NetworkBehaviour
         if (_current != null && _current.CanInteract(this)) _current.Interact(this);
     }
 
-    private void HandleDropAndThrow(Keyboard kb)
+    private void HandleDropAndThrow()
     {
         if (_inventory == null || !_inventory.HasItem)
         {
@@ -115,7 +115,11 @@ public sealed class PlayerInteractor : NetworkBehaviour
             return;
         }
  
-        if (kb[_dropKey].wasPressedThisFrame) _dropPressedAt = Time.time;
+        if (dropAction.WasPressedThisFrame())
+        {
+            _dropPressedAt = Time.time;
+        }
+
         if (_dropPressedAt < 0f) return;
  
         float held = Time.time - _dropPressedAt;
@@ -123,7 +127,11 @@ public sealed class PlayerInteractor : NetworkBehaviour
             ? Mathf.Clamp01((held - _throwHoldThreshold) / Mathf.Max(0.01f, _fullChargeTime))
             : 0f;
  
-        if (!kb[_dropKey].wasReleasedThisFrame) return;
+        if (!dropAction.WasReleasedThisFrame())
+        {
+            return;
+        }
+
  
         Vector3 position = DropPosition();
         if (held <= _throwHoldThreshold) _inventory.DropHeld(position, Vector3.zero);
@@ -182,14 +190,23 @@ public sealed class PlayerInteractor : NetworkBehaviour
         else if (_catchable != null)
         {
             ItemDefinition def = _catchable.Definition;
-            text = $"[{_interactKey}] Catch {(def != null ? def.DisplayName : "item")}";
+            string itemName = "item";
+            if (def != null)
+            {
+                itemName = def.DisplayName;
+            }
+
+            text = GameInput.KeyLabel("Interact") + " Catch " + itemName;
         }
         else
         {
             text = _current != null ? _current.GetPrompt(this) : string.Empty;
  
             if (_current == null && _inventory != null && _inventory.HasItem)
-                text = $"[{_dropKey}] Drop {_inventory.Held.DisplayName}   Hold [{_dropKey}] to throw";
+            {
+                string dropKey = GameInput.KeyLabel("Drop");
+                text = dropKey + " Drop " + _inventory.Held.DisplayName + "   Hold " + dropKey + " to throw";
+            }
         }
  
         SetPrompt(text);

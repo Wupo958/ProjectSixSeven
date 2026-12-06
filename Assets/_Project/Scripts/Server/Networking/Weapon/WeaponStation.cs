@@ -1,6 +1,5 @@
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.InputSystem;
  
 public sealed class WeaponStation : Interactable
 {
@@ -9,7 +8,6 @@ public sealed class WeaponStation : Interactable
     [Tooltip("Where the player is parked while seated")]
     [SerializeField] private Transform _seatAnchor;
  
-    [SerializeField] private Key _leaveKey = Key.F;
  
     private PlayerInteractor _localRider;
     private FirstPersonController _controller;
@@ -35,16 +33,26 @@ public sealed class WeaponStation : Interactable
     {
         if (_weapon == null) return string.Empty;
  
-        if (_localRider == player) return $"[{_leaveKey}] Leave gun";
- 
+        if (_localRider == player)
+        {
+            return GameInput.KeyLabel("LeaveSeat") + " Leave gun";
+        }
+
         ItemDefinition held = player.Inventory != null ? player.Inventory.Held : null;
         if (_weapon.NeedsAmmo && _weapon.AcceptsAmmo(held))
-            return $"[E] Load {held.DisplayName}";
+        {
+            return GameInput.KeyLabel("Interact") + " Load " + held.DisplayName;
+        }
  
         if (_weapon.IsOccupied) return "Gun is manned";
  
-        if (_weapon.Loaded <= 0) return "[E] Man the gun (empty)";
-        return $"[E] Man the gun ({_weapon.Loaded}/{_weapon.Definition.MagazineCapacity})";
+        string manPrompt = GameInput.KeyLabel("Interact") + " Man the gun";
+        if (_weapon.Loaded <= 0)
+        {
+            return manPrompt + " (empty)";
+        }
+
+        return manPrompt + " (" + _weapon.Loaded + "/" + _weapon.Definition.MagazineCapacity + ")";
     }
  
     public override void Interact(PlayerInteractor player)
@@ -65,9 +73,12 @@ public sealed class WeaponStation : Interactable
  
     private void Update()
     {
-        if (_localRider == null) return;
- 
-        if (Keyboard.current != null && Keyboard.current[_leaveKey].wasPressedThisFrame)
+        if (_localRider == null || PauseMenu.IsOpen)
+        {
+            return;
+        }
+
+        if (GameInput.Get("LeaveSeat").WasPressedThisFrame())
         {
             Dismount();
         }
