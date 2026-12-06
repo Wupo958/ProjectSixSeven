@@ -171,31 +171,16 @@ public abstract class EnemyBase : NetworkBehaviour, IDamageable
         status = GetComponent<StatusEffectReceiver>();
     }
 
-    public void ApplyDamage(float amount, Vector3 hitPoint, ulong attackerClientId)
+    public void ApplyDamage(float amount, Vector3 hitPoint, ulong attackerClientId, bool ignoreArmor = false)
     {
         if (!IsServer || !IsSpawned)
         {
             return;
         }
 
-        float damageAfterArmor = amount * (1f - armor / 100f);
-        TakeDamage(damageAfterArmor, attackerClientId);
-    }
-
-    public void ApplyPiercingDamage(float amount, Vector3 hitPoint, ulong attackerClientId)
-    {
-        if (!IsServer || !IsSpawned)
-        {
-            return;
-        }
-
-        TakeDamage(amount, attackerClientId);
-    }
-
-    private void TakeDamage(float damage, ulong attackerClientId)
-    {
         lastAttackerClientId = attackerClientId;
-        health -= damage;
+        float damageAfterArmor = ignoreArmor ? amount : amount * (1f - armor / 100f);
+        health -= damageAfterArmor;
 
         if (health <= 0f)
         {
@@ -203,7 +188,7 @@ public abstract class EnemyBase : NetworkBehaviour, IDamageable
         }
         else
         {
-            OnDamaged(damage);
+            OnDamaged(damageAfterArmor);
         }
     }
 

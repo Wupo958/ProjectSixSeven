@@ -24,7 +24,7 @@ public sealed class WeaponStation : Interactable
         if (_weapon == null) return false;
  
         ItemDefinition held = player.Inventory != null ? player.Inventory.Held : null;
-        if (_weapon.NeedsAmmo && _weapon.AcceptsAmmo(held)) return true;
+        if (_weapon.CanLoad(held)) return true;
  
         return !_weapon.IsOccupied || _localRider == player;
     }
@@ -39,9 +39,15 @@ public sealed class WeaponStation : Interactable
         }
 
         ItemDefinition held = player.Inventory != null ? player.Inventory.Held : null;
-        if (_weapon.NeedsAmmo && _weapon.AcceptsAmmo(held))
+        if (_weapon.CanLoad(held))
         {
-            return GameInput.KeyLabel("Interact") + " Load " + held.DisplayName;
+            string loadPrompt = GameInput.KeyLabel("Interact") + " Load " + held.DisplayName;
+            if (_weapon.WouldReplaceAmmo(held))
+            {
+                loadPrompt = loadPrompt + " (replaces " + _weapon.Loaded + " " + _weapon.LoadedAmmo.DisplayName + ")";
+            }
+
+            return loadPrompt;
         }
  
         if (_weapon.IsOccupied) return "Gun is manned";
@@ -61,10 +67,9 @@ public sealed class WeaponStation : Interactable
  
         //loading takes priority: it works whether or not someone is seated
         ItemDefinition held = player.Inventory != null ? player.Inventory.Held : null;
-        if (_weapon.NeedsAmmo && _weapon.AcceptsAmmo(held))
+        if (_weapon.CanLoad(held))
         {
-            _weapon.LoadAmmo(held);
-            player.Inventory.ConsumeHeld();
+            StartReload(player, held);
             return;
         }
  
@@ -82,6 +87,29 @@ public sealed class WeaponStation : Interactable
         {
             Dismount();
         }
+    }
+
+    private void StartReload(PlayerInteractor player, ItemDefinition ammo)
+    {
+        float seconds = _weapon.ReloadDuration;
+        if (seconds <= 0f || MinigameHost.Instance == null)
+        {
+            Load(player, ammo);
+            return;
+        }
+
+        MinigameHost.Instance.Run(MinigameType.Reload, Mathf.Max(1, Mathf.RoundToInt(seconds * 10f)), player,
+            onSuccess: () =>
+            {
+                if (player.Inventory == null || player.Inventory.Held != ammo || !_weapon.CanLoad(ammo)) return;
+                Load(player, ammo);
+            });
+    }
+
+    private void Load(PlayerInteractor player, ItemDefinition ammo)
+    {
+        _weapon.LoadAmmo(ammo);
+        player.Inventory.ConsumeHeld();
     }
  
     private void Mount(PlayerInteractor player)

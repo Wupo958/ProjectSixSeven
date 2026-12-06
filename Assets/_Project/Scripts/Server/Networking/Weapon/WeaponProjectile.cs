@@ -1,86 +1,90 @@
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
-
-public class WeaponProjectile : NetworkBehaviour
+ 
+public sealed class WeaponProjectile : NetworkBehaviour
 {
-    private float maxRange;
-    private float damage;
-    private float travelled;
-    private Vector3 velocity;
-    private ulong shooterClientId = WeaponBase.NoOccupant;
-    private ItemDefinition ammo;
-
-    public void Launch(Vector3 direction, float speed, float launchMaxRange, float launchDamage, Vector3 inherited, ulong shooter, ItemDefinition loadedAmmo)
+    private static readonly Collider[] _overlap = new Collider[64];
+    private static readonly HashSet<IDamageable> _damaged = new HashSet<IDamageable>();
+ 
+    private Vector3 _velocity;
+    private float _maxRange;
+    private float _damage;
+    private float _travelled;
+    private ulong _shooterClientId = WeaponBase.NoOccupant;
+    private ItemDefinition _ammo;  
+ 
+    public void Launch(Vector3 direction, float speed, float maxRange, float damage,
+                       Vector3 inherited, ulong shooter, ItemDefinition ammo)
     {
-        shooterClientId = shooter;
-        velocity = direction.normalized * speed + inherited;
-        maxRange = launchMaxRange;
-        damage = launchDamage;
-        ammo = loadedAmmo;
+        _velocity = direction.normalized * speed + inherited;
+        _maxRange = maxRange;
+        _damage = damage;
+        _shooterClientId = shooter;
+        _ammo = ammo;
     }
-
+ 
     private void Update()
     {
-        if (!IsServer || velocity.sqrMagnitude <= 0f)
+        if (!IsServer || _velocity.sqrMagnitude <= 0f) return;
+ 
+        Vector3 step = _velocity * Time.deltaTime;
+        float dist = step.magnitude;
+        Vector3 dir = step / dist;
+ 
+        if (Physics.Raycast(transform.position, dir, out RaycastHit hit, dist))
         {
+            Impact(hit.collider, hit.point);
+            if (NetworkObject.IsSpawned) NetworkObject.Despawn();
             return;
         }
-
-        Vector3 step = velocity * Time.deltaTime;
-        float distance = step.magnitude;
-        Vector3 stepDirection = step / distance;
-
-        if (Physics.Raycast(transform.position, stepDirection, out RaycastHit hit, distance))
-        {
-            ApplyHitEffect(hit.collider);
-            ApplyHitDamage(hit.collider, hit.point);
-            Despawn();
-            return;
-        }
-
+ 
         transform.position += step;
-        travelled += distance;
-        if (travelled > maxRange)
-        {
-            Despawn();
-        }
+        _travelled += dist;
+        if (_travelled > _maxRange && NetworkObject.IsSpawned) NetworkObject.Despawn();
     }
-
-    private void ApplyHitEffect(Collider hitCollider)
+ 
+    private void Impact(Collider hitCollider, Vector3 point)
     {
-        if (ammo.HitEffect == null)
+        float radius = _ammo != null ? _ammo.ExplosionRadius : 0f;
+ 
+        if (radius > 0f)
         {
-            return;
+            Explode(point, radius);
         }
-
-        StatusEffectReceiver receiver = hitCollider.GetComponentInParent<StatusEffectReceiver>();
-        if (receiver != null)
+        else
         {
-            receiver.Apply(ammo.HitEffect, shooterClientId);
+            IDamageable target = hitCollider.GetComponentInParent<IDamageable>();
+            if (target != null) Hit(target, point);
         }
+ 
+        if (TrainWeapons.Instance != null) TrainWeapons.Instance.PlayImpact(_ammo, point);
     }
-
-    private void ApplyHitDamage(Collider hitCollider, Vector3 hitPoint)
+ 
+    private void Explode(Vector3 center, float radius)
     {
-        EnemyBase enemy = hitCollider.GetComponentInParent<EnemyBase>();
-        if (enemy != null && ammo.IgnoresArmor)
+        int count = Physics.OverlapSphereNonAlloc(center, radius, _overlap, ~0, QueryTriggerInteraction.Collide);
+ 
+        _damaged.Clear();
+        for (int i = 0; i < count; i++)
         {
-            enemy.ApplyPiercingDamage(damage, hitPoint, shooterClientId);
-            return;
+            IDamageable target = _overlap[i].GetComponentInParent<IDamageable>();
+            if (target != null && _damaged.Add(target)) Hit(target, center);
         }
-
-        IDamageable target = hitCollider.GetComponentInParent<IDamageable>();
-        if (target != null)
-        {
-            target.ApplyDamage(damage, hitPoint, shooterClientId);
-        }
+        _damaged.Clear();
     }
-
-    private void Despawn()
+ 
+    private void Hit(IDamageable target, Vector3 point)
     {
-        if (NetworkObject.IsSpawned)
-        {
-            NetworkObject.Despawn();
-        }
+        bool armorPiercing = _ammo != null && _ammo.ArmorPiercing;
+        target.ApplyDamage(_damage, point, _shooterClientId, armorPiercing);
+ 
+        StatusEffect effect = _ammo != null ? _ammo.HitEffect : null;
+        if (effect == null || !(target is Component component)) return;
+ 
+        if (component.GetComponent<PlayerHealth>() != null) return;
+ 
+        StatusEffectReceiver receiver = component.GetComponent<StatusEffectReceiver>();
+        if (receiver != null) receiver.Apply(effect, _shooterClientId);
     }
 }
