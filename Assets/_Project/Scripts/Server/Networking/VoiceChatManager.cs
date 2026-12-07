@@ -3,7 +3,6 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Unity.Services.Vivox;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class VoiceChatManager : MonoBehaviour
 {
@@ -11,8 +10,6 @@ public class VoiceChatManager : MonoBehaviour
 
     [SerializeField] private int conversationalDistance = 1;
     [SerializeField] private int audibleDistance = 20;
-
-    [SerializeField] private Key muteToggleKey = Key.M;
 
     public string PositionalChannelName { get; private set; } = string.Empty;
 
@@ -30,6 +27,23 @@ public class VoiceChatManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        GameSettings.Changed += ApplyVoiceVolume;
+    }
+
+    private void OnDestroy()
+    {
+        GameSettings.Changed -= ApplyVoiceVolume;
+    }
+
+    private void ApplyVoiceVolume()
+    {
+        if (!isLoggedIn)
+        {
+            return;
+        }
+
+        int vivoxVolume = Mathf.RoundToInt(Mathf.Lerp(-50f, 0f, GameSettings.VoiceVolume));
+        VivoxService.Instance.SetOutputDeviceVolume(vivoxVolume);
     }
 
     public async Task LoginAsync(string displayName)
@@ -44,6 +58,7 @@ public class VoiceChatManager : MonoBehaviour
             await VivoxService.Instance.InitializeAsync();
             await VivoxService.Instance.LoginAsync(new LoginOptions { DisplayName = displayName });
             isLoggedIn = true;
+            ApplyVoiceVolume();
             Debug.Log("Vivox logged in.");
         }
         catch (Exception e)
@@ -153,12 +168,12 @@ public class VoiceChatManager : MonoBehaviour
 
     private void Update()
     {
-        if (!isLoggedIn || Keyboard.current == null)
+        if (!isLoggedIn)
         {
             return;
         }
 
-        if (Keyboard.current[muteToggleKey].wasPressedThisFrame)
+        if (GameInput.Get("MuteMic").WasPressedThisFrame())
         {
             if (VivoxService.Instance.IsInputDeviceMuted)
             {
