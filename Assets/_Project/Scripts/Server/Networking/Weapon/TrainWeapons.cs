@@ -134,19 +134,20 @@ public sealed class TrainWeapons : NetworkBehaviour
  
     // ----- impacts ---------------------------------------------------------------
  
-    public void PlayImpact(ItemDefinition ammo, Vector3 position)
+    public void PlayImpact(ItemDefinition ammo, Vector3 position, float scale)
     {
         if (!IsServer || ammo == null || ammo.ImpactEffect == null || ItemRegistry.Active == null) return;
-        ImpactClientRpc(ItemRegistry.Active.IdOf(ammo), position);
+        ImpactClientRpc(ItemRegistry.Active.IdOf(ammo), position, scale);
     }
- 
+
     [ClientRpc]
-    private void ImpactClientRpc(int ammoItemId, Vector3 position)
+    private void ImpactClientRpc(int ammoItemId, Vector3 position, float scale)
     {
         ItemDefinition ammo = AmmoOf(ammoItemId);
         if (ammo == null || ammo.ImpactEffect == null) return;
- 
+
         GameObject effect = Instantiate(ammo.ImpactEffect, position, Quaternion.identity);
+        effect.transform.localScale = Vector3.one * scale;
         Destroy(effect, _impactEffectLifetime);
     }
  
