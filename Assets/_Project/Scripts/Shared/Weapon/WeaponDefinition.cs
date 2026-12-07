@@ -38,6 +38,10 @@ public sealed class WeaponDefinition : ScriptableObject
     [Header("Reload")]
     [Tooltip("Seconds to load one ammo item (the Reload minigame). Loose Bolts makes it longer. 0 = instant.")]
     [Min(0f)] public float ReloadTime = 2f;
+
+    [Header("Ammo effects")]
+    [Tooltip("Scales the ammo's Explosion Radius and Impact Effect for this weapon. E.g. 0.3 on a machine gun: HE with 5 m explodes with 1.5 m.")]
+    [Min(0f)] public float ImpactScale = 1f;
  
     [Header("Projectile")]
     [Tooltip("Metres per second")]
