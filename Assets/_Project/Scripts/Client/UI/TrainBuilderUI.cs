@@ -9,7 +9,6 @@ public sealed class TrainBuilderUI : MonoBehaviour
 {
     [Header("Panel")]
     [SerializeField] private GameObject _panel;
-    [SerializeField] private Key _toggleKey = Key.T;
  
     [Tooltip("Only the host may edit the train.")]
     [SerializeField] private bool _hostOnly = false;
@@ -45,6 +44,9 @@ public sealed class TrainBuilderUI : MonoBehaviour
     private TrainConfig _config;
     private GameSession _session;
     private bool _open;
+
+    public static bool IsOpenInGame { get; private set; }
+    public static int ClosedFrame { get; private set; } = -1;
  
     private void Awake()
     {
@@ -56,6 +58,11 @@ public sealed class TrainBuilderUI : MonoBehaviour
  
     private void OnDestroy()
     {
+        if (!_lobbyMode && _open)
+        {
+            IsOpenInGame = false;
+        }
+
         if (_config != null) _config.LayoutChanged -= Refresh;
 
         if (_session != null)
@@ -85,11 +92,19 @@ public sealed class TrainBuilderUI : MonoBehaviour
             return;
         }
  
-        Keyboard kb = Keyboard.current;
-        if (kb == null) return;
- 
-        if (kb[_toggleKey].wasPressedThisFrame) SetOpen(!_open);
-        else if (_open && kb[Key.Escape].wasPressedThisFrame) SetOpen(false);
+        if (PauseMenu.IsOpen)
+        {
+            return;
+        }
+
+        if (GameInput.Get("TrainBuilder").WasPressedThisFrame())
+        {
+            SetOpen(!_open);
+        }
+        else if (_open && GameInput.Get("Pause").WasPressedThisFrame())
+        {
+            SetOpen(false);
+        }
     }
  
     private void SetOpen(bool open)
@@ -103,9 +118,15 @@ public sealed class TrainBuilderUI : MonoBehaviour
  
         _open = open;
         if (_panel != null) _panel.SetActive(open);
- 
+
         if (!_lobbyMode)
         {
+            IsOpenInGame = open;
+            if (!open)
+            {
+                ClosedFrame = Time.frameCount;
+            }
+
             SuspendLocalPlayer(open);
             Cursor.lockState = open ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = open;

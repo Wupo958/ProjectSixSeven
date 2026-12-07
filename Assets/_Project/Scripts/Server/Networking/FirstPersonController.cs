@@ -50,7 +50,19 @@ public class FirstPersonController : NetworkBehaviour
 
     public bool Dead { get; set; }
 
-    public bool InputBlocked { get; set; }
+    private bool isInputBlocked;
+
+    public bool InputBlocked
+    {
+        get
+        {
+            return isInputBlocked || PauseMenu.IsOpen;
+        }
+        set
+        {
+            isInputBlocked = value;
+        }
+    }
     public float CarrySpeedMultiplier { get; set; } = 1f;
     public bool JumpBlocked { get; set; }
 
@@ -158,7 +170,10 @@ public class FirstPersonController : NetworkBehaviour
 
         if (Dead)
         {
-            Look();
+            if (!InputBlocked)
+            {
+                Look();
+            }
             return;
         }
  
@@ -172,7 +187,7 @@ public class FirstPersonController : NetworkBehaviour
         if (lookAction == null || cameraTransform == null)
             return;
 
-        Vector2 look = lookAction.ReadValue<Vector2>() * lookSensitivity;
+        Vector2 look = lookAction.ReadValue<Vector2>() * lookSensitivity * GameSettings.LookSensitivity;
 
         transform.Rotate(Vector3.up * look.x);
 
