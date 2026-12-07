@@ -23,9 +23,9 @@ public sealed class WorldItemPickup : Interactable
         string name = def != null ? def.DisplayName : "item";
  
         if (player.Inventory != null && player.Inventory.HasItem)
-            return $"[E] Pick up {name} (drops {player.Inventory.Held.DisplayName})";
+            return GameInput.KeyLabel("Interact") + " Pick up " + name + " (drops " + player.Inventory.Held.DisplayName + ")";
  
-        return $"[E] Pick up {name}";
+        return GameInput.KeyLabel("Interact") + " Pick up " + name;
     }
  
     public override void Interact(PlayerInteractor player)
