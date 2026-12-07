@@ -20,8 +20,11 @@ public sealed class FireDefect : Defect
     [SerializeField, Min(0)] private int _playerDamagePerTick = 5;
  
     [Header("Fire - spreading")]
-    [Tooltip("Seconds until the fire spreads, then again every this many seconds. 0 = never spreads.")]
-    [SerializeField, Min(0f)] private float _spreadAfter = 20f;
+    [Tooltip("Spreads on its own to the nearest intact damage point every Spread After seconds. Off: the fire only does damage over time.")]
+    [SerializeField] private bool _spreads = true;
+
+    [Tooltip("Seconds until the fire spreads, then again every this many seconds.")]
+    [SerializeField, Min(0.1f)] private float _spreadAfter = 20f;
  
     [Tooltip("Only damage points within this many metres can catch it.")]
     [SerializeField, Min(0f)] private float _spreadRange = 4f;
@@ -93,7 +96,7 @@ public sealed class FireDefect : Defect
             DamagePlayersNear(transform.position, _playerDamageRadius, _playerDamagePerTick);
         }
  
-        if (_spreadAfter > 0f && now >= _nextSpread)
+        if (_spreads && now >= _nextSpread)
         {
             _nextSpread = now + _spreadAfter;
             Train.BreakNearestPoint(transform.position, _spreadRange);
