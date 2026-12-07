@@ -24,7 +24,7 @@ MonoBehaviour:
   Heavy: 1
   PrimaryAbility: {fileID: 0}
   SecondaryAbility: {fileID: 0}
-  AmmoTag: HeavyAmmo
+  AmmoTag: 
   AmmoKind: 4
   AmmoDamageMultiplier: 1
   ExplosionRadius: 0
