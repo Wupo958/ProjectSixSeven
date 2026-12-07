@@ -15,7 +15,6 @@ public sealed class HandbookView : MonoBehaviour
     [Header("Content")]
     [Tooltip("Shown when the player isn't looking at or manning anything: basic controls.")]
     [SerializeField] private HandbookPage _defaultPage;
-    [SerializeField] private Key _toggleKey = Key.Tab;
  
     [Header("Layout")]
     [Tooltip("The panel that is shown and hidden.")]
@@ -71,8 +70,16 @@ public sealed class HandbookView : MonoBehaviour
  
     private void Update()
     {
-        if (!Application.isPlaying || Keyboard.current == null) return;
-        if (!Keyboard.current[_toggleKey].wasPressedThisFrame) return;
+        if (!Application.isPlaying || PauseMenu.IsOpen)
+        {
+            return;
+        }
+
+        if (!GameInput.Get("Handbook").WasPressedThisFrame())
+        {
+            return;
+        }
+
  
         if (IsOpen) Hide();
         else Show(ContextPage());
