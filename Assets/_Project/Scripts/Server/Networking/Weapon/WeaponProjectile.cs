@@ -12,16 +12,17 @@ public sealed class WeaponProjectile : NetworkBehaviour
     private float _damage;
     private float _travelled;
     private ulong _shooterClientId = WeaponBase.NoOccupant;
-    private ItemDefinition _ammo;  
+    private ItemDefinition _ammo;
+    private float _impactScale = 1f;  
  
-    public void Launch(Vector3 direction, float speed, float maxRange, float damage,
-                       Vector3 inherited, ulong shooter, ItemDefinition ammo)
+    public void Launch(Vector3 direction, float speed, float maxRange, float damage, Vector3 inherited, ulong shooter, ItemDefinition ammo, float impactScale)
     {
         _velocity = direction.normalized * speed + inherited;
         _maxRange = maxRange;
         _damage = damage;
         _shooterClientId = shooter;
         _ammo = ammo;
+        _impactScale = impactScale;
     }
  
     private void Update()
@@ -46,7 +47,7 @@ public sealed class WeaponProjectile : NetworkBehaviour
  
     private void Impact(Collider hitCollider, Vector3 point)
     {
-        float radius = _ammo != null ? _ammo.ExplosionRadius : 0f;
+        float radius = _ammo != null ? _ammo.ExplosionRadius * _impactScale : 0f;
  
         if (radius > 0f)
         {
@@ -58,7 +59,7 @@ public sealed class WeaponProjectile : NetworkBehaviour
             if (target != null) Hit(target, point);
         }
  
-        if (TrainWeapons.Instance != null) TrainWeapons.Instance.PlayImpact(_ammo, point);
+        if (TrainWeapons.Instance != null) TrainWeapons.Instance.PlayImpact(_ammo, point, _impactScale);
     }
  
     private void Explode(Vector3 center, float radius)
