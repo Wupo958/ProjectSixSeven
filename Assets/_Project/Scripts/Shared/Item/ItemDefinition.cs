@@ -60,7 +60,7 @@ public sealed class ItemDefinition : ScriptableObject
     public ItemAbility SecondaryAbility;
 
     [Header("Ammo only")]
-    [Tooltip("Which weapon this fits, e.g. \"LightAmmo\" or \"HeavyAmmo\". Must match the weapon's Accepted Ammo Tag.")]
+    [Tooltip("Which weapons this fits (their Accepted Ammo Tag). Empty = fits every weapon.")]
     public string AmmoTag = "";
 
     [Tooltip("GDD ammo type. Changing it fills in the usual values below; you can still override them.")]
@@ -69,7 +69,7 @@ public sealed class ItemDefinition : ScriptableObject
     [Tooltip("Multiplier on the weapon's base damage, per projectile.")]
     public float AmmoDamageMultiplier = 1f;
 
-    [Tooltip("HE: everything within this many metres of the impact takes the damage. 0 = only what's hit.")]
+    [Tooltip("HE: everything within this many metres of the impact takes the damage. 0 = only what's hit. Scaled by the weapon's Impact Scale.")]
     [Min(0f)] public float ExplosionRadius = 0f;
 
     [Tooltip("AP: ignores the target's armor.")]
