@@ -175,7 +175,7 @@ public abstract class WeaponBase : MonoBehaviour
     {
         if (item == null || _definition == null) return false;
         if (string.IsNullOrEmpty(_definition.AcceptedAmmoTag)) return false;
-        return item.Type == ItemType.Ammo && item.AmmoTag == _definition.AcceptedAmmoTag;
+        return item.Type == ItemType.Ammo && (string.IsNullOrEmpty(item.AmmoTag) || item.AmmoTag == _definition.AcceptedAmmoTag);
     }
  
     public bool CanLoad(ItemDefinition item) => AcceptsAmmo(item) && (NeedsAmmo || LoadedAmmo != item);
@@ -233,7 +233,8 @@ public abstract class WeaponBase : MonoBehaviour
                 damage,
                 TrainHealth.Instance.Velocity,
                 shooterClientId,
-                ammo);
+                ammo,
+                _definition.ImpactScale);
         }
     }
  
