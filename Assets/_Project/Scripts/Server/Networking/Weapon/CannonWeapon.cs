@@ -1,15 +1,7 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
  
 public sealed class CannonWeapon : WeaponBase
 {
-    [Header("Cannon input")]
-    [SerializeField] private Key _pitchUpKey = Key.W;
-    [SerializeField] private Key _pitchDownKey = Key.S;
-    [SerializeField] private Key _yawLeftKey = Key.A;
-    [SerializeField] private Key _yawRightKey = Key.D;
-    [SerializeField] private Key _fireKey = Key.Space;
- 
     [Tooltip("How fast the view zooms in and out.")]
     [SerializeField] private float _zoomLerp = 8f;
  
@@ -36,18 +28,14 @@ public sealed class CannonWeapon : WeaponBase
  
     protected override void HandleGunnerInput(float dt)
     {
-        Keyboard kb = Keyboard.current;
-        if (kb == null) return;
- 
-        //pitch: W raises the barrel, S lowers it
-        float pitchInput = (kb[_pitchUpKey].isPressed ? 1f : 0f) - (kb[_pitchDownKey].isPressed ? 1f : 0f);
-        Pitch = ClampPitch(Pitch + pitchInput * PitchSpeed * dt);
- 
-        //yaw: A/D swing the turret
-        float yawInput = (kb[_yawRightKey].isPressed ? 1f : 0f) - (kb[_yawLeftKey].isPressed ? 1f : 0f);
-        Yaw = ClampYaw(Yaw + yawInput * YawSpeed * dt);
- 
-        if (kb[_fireKey].wasPressedThisFrame) TryFire();
+        Vector2 aimInput = GameInput.Get("Move").ReadValue<Vector2>();
+        Pitch = ClampPitch(Pitch + aimInput.y * PitchSpeed * dt);
+        Yaw = ClampYaw(Yaw + aimInput.x * YawSpeed * dt);
+
+        if (GameInput.Get("CannonFire").WasPressedThisFrame())
+        {
+            TryFire();
+        }
  
         UpdateZoom(dt);
     }
@@ -56,7 +44,7 @@ public sealed class CannonWeapon : WeaponBase
     {
         if (_gunnerCamera == null) return;
  
-        bool zooming = Mouse.current != null && Mouse.current.rightButton.isPressed;
+        bool zooming = GameInput.Get("Aim").IsPressed();
         _zoomT = Mathf.Lerp(_zoomT, zooming ? 1f : 0f, 1f - Mathf.Exp(-_zoomLerp * dt));
  
         //200% zoom means half the field of view

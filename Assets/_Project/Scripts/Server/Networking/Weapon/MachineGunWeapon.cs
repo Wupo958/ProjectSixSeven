@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
  
 public sealed class MachineGunWeapon : WeaponBase
 {
@@ -31,10 +30,7 @@ public sealed class MachineGunWeapon : WeaponBase
  
     protected override void HandleGunnerInput(float dt)
     {
-        Mouse mouse = Mouse.current;
-        if (mouse == null) return;
- 
-        Vector2 delta = mouse.delta.ReadValue() * _mouseSensitivity;
+        Vector2 delta = GameInput.Get("Look").ReadValue<Vector2>() * _mouseSensitivity * GameSettings.WeaponSensitivity;
  
         //definition speeds scale the sensitivity so designers still tune per weapon
         float pitchDelta = delta.y * PitchSpeed;
@@ -44,7 +40,10 @@ public sealed class MachineGunWeapon : WeaponBase
         Yaw = ClampYaw(Yaw + yawDelta);
  
         //automatic: hold to keep firing. TryFire enforces the rate of fire
-        if (mouse.leftButton.isPressed) TryFire();
+        if (GameInput.Get("Attack").IsPressed())
+        {
+            TryFire();
+        }
  
         UpdateZoom(dt);
     }
@@ -60,7 +59,7 @@ public sealed class MachineGunWeapon : WeaponBase
             return;
         }
  
-        bool zooming = Mouse.current != null && Mouse.current.rightButton.isPressed;
+        bool zooming = GameInput.Get("Aim").IsPressed();
         _zoomT = Mathf.Lerp(_zoomT, zooming ? 1f : 0f, 1f - Mathf.Exp(-_zoomLerp * dt));
         _gunnerCamera.fieldOfView = Mathf.Lerp(_baseFov, _baseFov / factor, _zoomT);
     }

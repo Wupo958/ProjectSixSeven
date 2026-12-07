@@ -261,7 +261,11 @@ public abstract class WeaponBase : MonoBehaviour
  
         if (IsLocalGunner)
         {
-            HandleGunnerInput(Time.deltaTime);
+            if (!PauseMenu.IsOpen)
+            {
+                HandleGunnerInput(Time.deltaTime);
+            }
+
             ApplyAim(Pitch, Yaw);
             PushAimToServer();
         }

@@ -28,7 +28,7 @@ public sealed class RefuelPoint : Interactable
         int percent = Mathf.RoundToInt(Tank.Fraction * 100f);
         if (Tank.IsFull) return $"Fuel tank full ({percent}%)";
         if (!HoldsFuel(player)) return $"Fuel tank {percent}% - bring Fuel";
-        return $"[E] Refuel ({percent}%)";
+        return GameInput.KeyLabel("Interact") + " Refuel (" + percent + "%)";
     }
  
     public override void Interact(PlayerInteractor player)
