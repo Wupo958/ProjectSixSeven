@@ -130,7 +130,7 @@ public abstract class MinigameStation : Interactable
         if (!IsAvailable) return IdlePrompt(player);
         if (IsLockedByOther) return $"{_displayName} - in use";
         if (!HasRequiredItem(player)) return $"{_displayName} - requires {_requiredItem.DisplayName}";
-        return $"[E] {ActionVerb} {_displayName}";
+        return GameInput.KeyLabel("Interact") + " " + ActionVerb + " " + _displayName;
     }
  
     public override void Interact(PlayerInteractor player)
