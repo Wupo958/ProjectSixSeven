@@ -1,14 +1,9 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public sealed class HoldMinigame : MinigameBase
 {
-    [Header("Input")]
-    [SerializeField] private Key _holdKey = Key.Space;
-    [SerializeField] private Key _cancelKey = Key.Escape;
- 
     [Header("UI")]
     [SerializeField] private TMP_Text _label;
     [SerializeField] private Slider _progressBar;
@@ -32,15 +27,13 @@ public sealed class HoldMinigame : MinigameBase
  
     private void Update()
     {
-        if (Keyboard.current == null) return;
- 
-        if (Keyboard.current[_cancelKey].wasPressedThisFrame)
+        if (GameInput.Get("Pause").WasPressedThisFrame())
         {
             Cancel();
             return;
         }
  
-        if (Keyboard.current[_holdKey].isPressed)
+        if (GameInput.Get("MinigameAction").IsPressed())
             _progress += Time.deltaTime / Difficulty;
         else
             _progress -= _drainPerSecond * Time.deltaTime;
@@ -59,6 +52,6 @@ public sealed class HoldMinigame : MinigameBase
         if (_label == null || percent == _shownPercent) return;
  
         _shownPercent = percent;
-        _label.text = $"Hold [{_holdKey}] to {_action}   {percent}%\n<size=70%>[{_cancelKey}] cancel</size>";
+        _label.text = "Hold " + GameInput.KeyLabel("MinigameAction") + " to " + _action + "   " + percent + "%\n<size=70%>" + GameInput.KeyLabel("Pause") + " cancel</size>";
     }
 }
