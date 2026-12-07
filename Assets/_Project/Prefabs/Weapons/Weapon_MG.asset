@@ -21,6 +21,8 @@ MonoBehaviour:
   BulletSpread: 5
   Recoil: 1
   RoundsPerAmmoItem: 100
+  ReloadTime: 2
+  ImpactScale: 0.3
   ProjectileSpeed: 100
   Range: 50
   MaxZoomPercent: 100
@@ -31,3 +33,6 @@ MonoBehaviour:
   LimitYaw: 0
   YawMin: -180
   YawMax: 180
+  WearPerShot: 0.001
+  MinAimSpeed: 0.3
+  WarningWear: 0.6
