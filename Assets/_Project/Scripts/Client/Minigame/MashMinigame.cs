@@ -1,15 +1,10 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
  
 //"Mash the button X times." Difficulty = required presses.
 public sealed class MashMinigame : MinigameBase
 {
-    [Header("Input")]
-    [SerializeField] private Key _mashKey = Key.Space;
-    [SerializeField] private Key _cancelKey = Key.Escape;
- 
     [Header("UI")]
     [SerializeField] private TMP_Text _label;
     [SerializeField] private Slider _progressBar;
@@ -33,15 +28,13 @@ public sealed class MashMinigame : MinigameBase
  
     private void Update()
     {
-        if (Keyboard.current == null) return;
- 
-        if (Keyboard.current[_cancelKey].wasPressedThisFrame)
+        if (GameInput.Get("Pause").WasPressedThisFrame())
         {
             Cancel();
             return;
         }
  
-        if (Keyboard.current[_mashKey].wasPressedThisFrame)
+        if (GameInput.Get("MinigameAction").WasPressedThisFrame())
             _presses += 1f;
  
         if (_decayPerSecond > 0f)
@@ -67,8 +60,8 @@ public sealed class MashMinigame : MinigameBase
         if (_label != null)
         {
             _label.text = _timeLimit > 0f
-                ? $"Mash [{_mashKey}]!  {Mathf.FloorToInt(_presses)}/{Difficulty}   {_timeLeft:0.0}s"
-                : $"Mash [{_mashKey}]!  {Mathf.FloorToInt(_presses)}/{Difficulty}";
+                ? "Mash " + GameInput.KeyLabel("MinigameAction") + "!  " + Mathf.FloorToInt(_presses) + "/" + Difficulty + "   " + _timeLeft.ToString("0.0") + "s"
+                : "Mash " + GameInput.KeyLabel("MinigameAction") + "!  " + Mathf.FloorToInt(_presses) + "/" + Difficulty;
         }
     }
 }
