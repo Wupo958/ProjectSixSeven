@@ -434,6 +434,7 @@ MonoBehaviour:
   _wagonDamagePerTick: 5
   _playerDamageRadius: 1.5
   _playerDamagePerTick: 5
+  _spreads: 1
   _spreadAfter: 20
   _spreadRange: 4
   _explodeAfter: 10
@@ -664,6 +665,7 @@ MonoBehaviour:
   _wagonDamagePerTick: 5
   _playerDamageRadius: 1.5
   _playerDamagePerTick: 5
+  _spreads: 1
   _spreadAfter: 20
   _spreadRange: 4
   _explodeAfter: 10
@@ -1469,7 +1471,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73b50658116f5f440910a622037cc05a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Wagonhalf
-  _explosiveDamage: 0
+  _explosiveDamage: 200
   _damagePoints:
   - {fileID: 170271444965187907}
   - {fileID: 383726010626506678}
@@ -1477,6 +1479,8 @@ MonoBehaviour:
   - {fileID: 6012712137734435939}
   _spawnAnchors: []
   _displayName: Ammunition Wagon
+  _weight: 10
+  _cost: 100
   _destroyedPrefab: {fileID: 8106230332829546911, guid: bb992fc224319624f8dc50f69ab38716, type: 3}
 --- !u!65 &1819053730057758233
 BoxCollider:

@@ -19,6 +19,7 @@ GameObject:
   - component: {fileID: -4767230131394277540}
   - component: {fileID: -3342145112234703902}
   - component: {fileID: 2292178608914882395}
+  - component: {fileID: 37313549937055046}
   m_Layer: 0
   m_Name: Train
   m_TagString: Untagged
@@ -92,6 +93,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrainWeapons
   ShowTopMostFoldoutHeaderGroup: 1
+  _impactEffectLifetime: 5
 --- !u!114 &2001273552815994070
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -123,6 +125,7 @@ MonoBehaviour:
   _startDelay: 5
   _placed: []
   _trainLength: 0
+  _firstWagonCar: 0
 --- !u!114 &8056750963570279866
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -143,6 +146,8 @@ MonoBehaviour:
   _totalHpGameOver: 0
   _explodeBelowFraction: 0.25
   loseScene: LevelEndScreen
+  _damagePerStoredSlot: 10
+  _wagonExplosionEffect: {fileID: 5460921606526241305, guid: f8fdfc5e8cae1724ca899dffc919051b, type: 3}
   AimTarget: {fileID: 0}
   CarryReference: {fileID: 0}
 --- !u!114 &3389157851927771567
@@ -226,3 +231,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StationHub
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &37313549937055046
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 669473586591985552}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f4d8dbf9c6c9384d881d63dcedf0907, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrainDecoupling
+  ShowTopMostFoldoutHeaderGroup: 1
+  _coastBraking: 3
+  _derailAfter: 3
+  _tipDuration: 1.5
+  _tipAngle: 80
+  _tipSideOffset: 2
+  _tipDrop: 1.5
+  _removeAfter: 8
+  _lostForWholeRun: 1

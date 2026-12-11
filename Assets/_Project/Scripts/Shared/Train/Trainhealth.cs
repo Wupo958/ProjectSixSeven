@@ -30,6 +30,13 @@ public sealed class TrainHealth : NetworkBehaviour
 
     [SerializeField] private string loseScene = "LevelEndScreen";
 
+    [Header("Wagon explosions")]
+    [Tooltip("Explosive value per storage slot with ammo/fuel in a destroyed wagon (GDD: 10 per slot).")]
+    [SerializeField, Min(0)] private int _damagePerStoredSlot = 10;
+
+    [Tooltip("Optional, e.g. FX_Explosion. Shown on every machine when an explosive wagon blows up.")]
+    [SerializeField] private GameObject _wagonExplosionEffect;
+
     [Tooltip("What enemies aim at. Defaults to the Lok, else the train root")]
     public Transform AimTarget;
 
@@ -101,10 +108,15 @@ public sealed class TrainHealth : NetworkBehaviour
     }
 
     private Trainbuilder builder;
+    private TrainDecoupling _decoupling;
+    private readonly List<WorldItem> _storedItems = new List<WorldItem>();
+    private readonly List<ItemSourceBox> _storedBoxes = new List<ItemSourceBox>();
+    
 
     private void Awake()
     {
         builder = GetComponent<Trainbuilder>();
+        _decoupling = GetComponent<TrainDecoupling>();
         if (AimTarget == null) AimTarget = _lok != null ? _lok : transform;
         Rebind();
 
@@ -151,6 +163,7 @@ public sealed class TrainHealth : NetworkBehaviour
 
         Wagon wagon = hitCollider != null ? hitCollider.GetComponentInParent<Wagon>() : null;
         int index = wagon != null ? Array.IndexOf(_wagons, wagon) : -1;
+        if (index >= 0 && IsDetached(index)) return;
         if (index < 0 || _wagons[index].Defects == 0 || _currentHp[index] <= 0) index = NearestWagon(hitPos);
         if (index >= 0) DamageWagon(index, damage, hitPos);
 
@@ -162,7 +175,7 @@ public sealed class TrainHealth : NetworkBehaviour
         int best = -1; float bestD = float.MaxValue;
         for (int i = 0; i < _wagons.Length; i++)
         {
-            if (_wagons[i] == null || _wagons[i].Defects == 0 || _currentHp[i] <= 0) continue;
+            if (_wagons[i] == null || _wagons[i].Defects == 0 || _currentHp[i] <= 0 || IsDetached(i)) continue;
             float d = (_wagons[i].transform.position - hitPos).sqrMagnitude;
             if (d < bestD) { bestD = d; best = i; }
         }
@@ -171,7 +184,7 @@ public sealed class TrainHealth : NetworkBehaviour
 
     private void DamageWagon(int i, int amount, Vector3 hitPos)
     {
-        if (IsWagonDestroyed(i)) return;
+        if (IsWagonDestroyed(i) || IsDetached(i)) return;
 
         Wagon w = _wagons[i];
         if (w.Defects == 0) return;
@@ -183,16 +196,15 @@ public sealed class TrainHealth : NetworkBehaviour
 
         while (_currentHp[i] <= _nextBreak[i] && CountBroken(i) < w.Defects)
         {
-            int explosive = TriggerDefect(i, hitPos);
+            TriggerDefect(i, hitPos);
             _nextBreak[i] -= y;
-            if (explosive > 0) _currentHp[i] = Mathf.Max(0, _currentHp[i] - explosive);
         }
 
         if (CountBroken(i) >= w.Defects) DestroyWagon(i);
     }
 
-    //returns explosive damage if this defect finished off a half.
-    private int TriggerDefect(int i, Vector3 hitPos)
+    //breaks the unbroken point closest to hitPos, preferring the half nearer to it.
+    private void TriggerDefect(int i, Vector3 hitPos)
     {
         Wagon w = _wagons[i];
         int front = _frontCount[i];
@@ -202,17 +214,9 @@ public sealed class TrainHealth : NetworkBehaviour
 
         int point = ClosestUnbroken(i, hitFront ? 0 : front, hitFront ? front : total, hitPos);
         if (point < 0) point = ClosestUnbroken(i, hitFront ? front : 0, hitFront ? total : front, hitPos);
-        if (point < 0) return 0;
+        if (point < 0) return;
 
         _masks[i] = _masks[i] | (1 << point);
-
-        bool pointIsFront = point < front;
-        if (HalfFullyBroken(i, pointIsFront ? 0 : front, pointIsFront ? front : total))
-        {
-            Wagonhalf half = pointIsFront ? w.Front : w.Back;
-            return half != null ? half.ExplosiveDamage : 0;
-        }
-        return 0;
     }
 
     public void Rebind()
@@ -349,6 +353,7 @@ public sealed class TrainHealth : NetworkBehaviour
     public int DefectsOf(int wagon) => InRange(wagon) ? _wagons[wagon].Defects : 0;
     public bool IsDefectBroken(int wagon, int point) => InRange(wagon) && wagon < _masks.Count && IsBit(_masks[wagon], point);
     public bool IsWagonDestroyed(int wagon) => wagon >= 0 && wagon < 32 && (_destroyedWagons.Value & (1 << wagon)) != 0;
+    public bool IsDetached(int wagon) => _decoupling != null && _decoupling.IsDetached(wagon);
 
     public int TargetCount
     {
@@ -371,7 +376,7 @@ public sealed class TrainHealth : NetworkBehaviour
             return false;
         }
 
-        return _wagons[wagon].Defects > 0 && _currentHp[wagon] > 0 && !IsWagonDestroyed(wagon);
+        return _wagons[wagon].Defects > 0 && _currentHp[wagon] > 0 && !IsWagonDestroyed(wagon) && !IsDetached(wagon);
     }
 
     public Vector3 TargetPosition(int target)
@@ -612,7 +617,7 @@ public sealed class TrainHealth : NetworkBehaviour
 
         for (int i = 0; i < _wagons.Length && i < _masks.Count; i++)
         {
-            if (IsWagonDestroyed(i)) continue;
+            if (IsWagonDestroyed(i) || IsDetached(i)) continue;
 
             IReadOnlyList<GameObject> pts = _wagons[i].DamagePoints;
             for (int p = 0; p < pts.Count; p++)
@@ -636,10 +641,56 @@ public sealed class TrainHealth : NetworkBehaviour
     private void DestroyWagon(int wagon)
     {
         if (!IsServer || IsWagonDestroyed(wagon)) return;
+
+        int explosion = HalfExplosion(_wagons[wagon].Front) + HalfExplosion(_wagons[wagon].Back);
+
         _currentHp[wagon] = 0;
         _destroyedWagons.Value = _destroyedWagons.Value | (1 << wagon);
         Debug.Log($"Wagon {wagon + 1} destroyed");
+
+        if (explosion > 0) Explode(wagon, explosion);         
+        if (_decoupling != null) _decoupling.Decouple(wagon + 1);
         CheckTotal();
+    }
+
+    private int HalfExplosion(Wagonhalf half)
+    {
+        if (half == null) return 0;
+        int value = half.ExplosiveDamage;
+
+        StorageArea storage = half.GetComponentInChildren<StorageArea>(true);
+        if (storage == null) return value;
+
+        int slots = storage.CollectExplosives(_storedItems, _storedBoxes);
+        foreach (WorldItem item in _storedItems) if (item.IsSpawned) item.NetworkObject.Despawn();
+        foreach (ItemSourceBox box in _storedBoxes) box.DestroyServer();
+        _storedItems.Clear();
+        _storedBoxes.Clear();
+
+        return value + slots * _damagePerStoredSlot;
+    }
+
+    private void Explode(int wagon, int damage)
+    {
+        Vector3 center = _wagons[wagon].transform.position;
+        WagonExplosionClientRpc(wagon);
+
+        if (_decoupling != null) _decoupling.KillPlayersOn(wagon, wagon + 1, "wagon exploded");
+
+        if (wagon > 0) DamageWagon(wagon - 1, damage, center);
+        else if (_lok != null) DamageLok(damage);
+
+        if (wagon + 1 < _wagons.Length) DamageWagon(wagon + 1, damage, center);
+    }
+
+    [ClientRpc]
+    private void WagonExplosionClientRpc(int wagon)
+    {
+        if (_wagonExplosionEffect == null || !InRange(wagon)) return;
+
+        Transform car = _wagons[wagon].transform;
+        GameObject effect = Instantiate(_wagonExplosionEffect, car.position, Quaternion.identity, car);
+        Destroy(effect, 5f);
     }
 
     public void ForceDestroyWagon(int wagon)

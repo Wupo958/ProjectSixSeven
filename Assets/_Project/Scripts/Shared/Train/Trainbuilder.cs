@@ -72,6 +72,10 @@ public sealed class Trainbuilder : MonoBehaviour
 
     [SerializeField, HideInInspector] private List<PlacedCar> _placed = new List<PlacedCar>();
     [SerializeField, HideInInspector] private float _trainLength;
+    [SerializeField, HideInInspector] private int _firstWagonCar;
+    private TrainDecoupling _decoupling;
+    
+    public int FirstWagonCar => _firstWagonCar;
 
     private const string ContainerName = "Generated";
 
@@ -145,6 +149,8 @@ public sealed class Trainbuilder : MonoBehaviour
             lokPanel = CreateStatusPanel(lok.transform, FindPanelAnchor(lok.transform));
         }
  
+        _firstWagonCar = _placed.Count;
+
         for (int i = 0; i < wagonCount; i++) {
             var wagonGo = new GameObject($"Wagon {i + 1}");
             wagonGo.transform.SetParent(container, false);
@@ -199,6 +205,7 @@ public sealed class Trainbuilder : MonoBehaviour
         TrainWeapons weapons = GetComponent<TrainWeapons>();
         if (weapons != null) weapons.Rebind();
         if (TryGetComponent(out StationHub stations)) stations.Rebind();
+        if (TryGetComponent(out TrainDecoupling decoupling)) decoupling.Rebind();
     }
 
     private WagonStatusPanel CreateStatusPanel(Transform parent, Transform anchor) {
@@ -257,6 +264,7 @@ public sealed class Trainbuilder : MonoBehaviour
 
     public void Awake() {
         _motion = GetComponent<TrainMotion>();
+        _decoupling = GetComponent<TrainDecoupling>();
         PlaceAll(EditDistance());
     }
 
@@ -297,10 +305,12 @@ public sealed class Trainbuilder : MonoBehaviour
         return Mathf.Clamp(_startDistance + _trainLength, 0f, length);
     }
 
-    private float PlayDistance() {
+    private float PlayDistance() => NoseAt(_motion != null ? _motion.Distance : 0f);
+
+    private float NoseAt(float travelled)
+    {
         float length = _track.Path.Length;
         float start = _startDistance + _trainLength;
-        float travelled = _motion != null ? _motion.Distance : 0f;
 
         if (_track.IsLoop) return Mathf.Repeat(start + travelled, length);
         return Mathf.Min(start + travelled, length);
@@ -320,21 +330,34 @@ public sealed class Trainbuilder : MonoBehaviour
             PlacedCar car = _placed[i];
             if (car.Car == null) continue;
  
-            float centre = nose - car.CentreOffset;
+            // Detached wagons coast on their own and tip over when they derail.
+            float carNose = nose;
+            int wagon = i - _firstWagonCar;
+            bool detached = false;
+            if (Application.isPlaying && _decoupling != null && wagon >= 0 && _decoupling.TryGetTravelled(wagon, out float travelled))
+            {
+                detached = true;
+                carNose = NoseAt(travelled);
+            }
+
+            float centre = carNose - car.CentreOffset;
             float half = car.Bogie * 0.5f;
- 
+
             float fd = SampleDistance(centre + half, path.Length);
             float rd = SampleDistance(centre - half, path.Length);
 
             TrackSample f = path.Sample(fd);
             TrackSample r = path.Sample(rd);
- 
+
             Vector3 axle = f.Position - r.Position;
             if (axle.sqrMagnitude < 0.0001f) continue;
- 
+
             Quaternion rot = Quaternion.LookRotation(axle.normalized, Vector3.up);
             Vector3 seat = (f.Position + r.Position) * 0.5f;
-            car.Car.SetPositionAndRotation(seat + rot * (Vector3.up * _rideHeight), rot);
+            Vector3 position = seat + rot * (Vector3.up * _rideHeight);
+
+            if (detached) _decoupling.AdjustPose(wagon, ref position, ref rot);
+            car.Car.SetPositionAndRotation(position, rot);
         }
     }
 
