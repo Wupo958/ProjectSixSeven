@@ -1764,7 +1764,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HandbookView
   _defaultPage: {fileID: 11400000, guid: e5e1a314cf173814c8a5d38948612900, type: 2}
-  _toggleKey: 3
   _panel: {fileID: 977421473}
   _title: {fileID: 913809570}
   _leftColumn: {fileID: 366652240}
@@ -3210,8 +3209,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HoldMinigame
   _type: 2
   _usesMouse: 0
-  _holdKey: 1
-  _cancelKey: 60
   _label: {fileID: 2100364925}
   _progressBar: {fileID: 436666991}
   _action: pour fuel
@@ -4189,9 +4186,9 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 924.5, y: 561}
-  m_SizeDelta: {x: 700, y: 320}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 20, y: 20}
+  m_SizeDelta: {x: 700, y: 450}
+  m_Pivot: {x: 0, y: 0}
 --- !u!114 &977421475
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4296,7 +4293,6 @@ MonoBehaviour:
   _startBeats: 3
   _shortGap: 0.3
   _longGap: 0.6
-  _tolerance: 0.15
 --- !u!114 &1001388096
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4561,8 +4557,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MashMinigame
   _type: 0
   _usesMouse: 0
-  _mashKey: 19
-  _cancelKey: 20
   _label: {fileID: 559983953}
   _progressBar: {fileID: 916229444}
   _timeLimit: 0
@@ -5053,6 +5047,7 @@ MonoBehaviour:
   _dotImage: {fileID: 1113606625}
   _outsideColor: {r: 1, g: 0.35, b: 0.3, a: 1}
   _insideColor: {r: 0.3, g: 0.9, b: 0.4, a: 1}
+  _alignEvery: 2.5
   _driftSpeed: 0.5
   _targetSize: 0.2
 --- !u!114 &1186852524

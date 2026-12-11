@@ -50,6 +50,7 @@ public sealed class HandbookView : MonoBehaviour
     private static readonly Regex KeyPattern = new Regex(@"\[([^\[\]\r\n]{1,16})\]");
  
     private readonly List<(TMP_Text text, float baseSize)> _scaled = new List<(TMP_Text, float)>();
+    private PlayerInteractor _localInteractor;
  
     public HandbookPage Shown { get; private set; }
     public float LeftScale { get; private set; } = 1f;
@@ -70,19 +71,20 @@ public sealed class HandbookView : MonoBehaviour
  
     private void Update()
     {
-        if (!Application.isPlaying || PauseMenu.IsOpen)
+        if (!Application.isPlaying || PauseMenu.IsOpen) return;
+
+        if (GameInput.Get("Handbook").WasPressedThisFrame())
         {
+            if (IsOpen) Hide();
+            else Show(ContextPage());
             return;
         }
 
-        if (!GameInput.Get("Handbook").WasPressedThisFrame())
+        if (IsOpen)
         {
-            return;
+            HandbookPage page = ContextPage();
+            if (page != null && page != Shown) Show(page);
         }
-
- 
-        if (IsOpen) Hide();
-        else Show(ContextPage());
     }
  
     // ----- what to show -------------------------------------------------------
@@ -91,9 +93,7 @@ public sealed class HandbookView : MonoBehaviour
     {
         if (ContextOverride != null) return ContextOverride;
  
-        NetworkManager nm = NetworkManager.Singleton;
-        NetworkObject player = nm != null && nm.LocalClient != null ? nm.LocalClient.PlayerObject : null;
-        PlayerInteractor interactor = player != null ? player.GetComponentInChildren<PlayerInteractor>() : null;
+        PlayerInteractor interactor = LocalInteractor();
  
         if (interactor != null && interactor.Current != null)
         {
@@ -102,6 +102,16 @@ public sealed class HandbookView : MonoBehaviour
         }
  
         return _defaultPage;
+    }
+
+    private PlayerInteractor LocalInteractor()
+    {
+        if (_localInteractor != null) return _localInteractor;
+
+        NetworkManager nm = NetworkManager.Singleton;
+        NetworkObject player = nm != null && nm.LocalClient != null ? nm.LocalClient.PlayerObject : null;
+        _localInteractor = player != null ? player.GetComponentInChildren<PlayerInteractor>() : null;
+        return _localInteractor;
     }
  
     // ----- building -----------------------------------------------------------
