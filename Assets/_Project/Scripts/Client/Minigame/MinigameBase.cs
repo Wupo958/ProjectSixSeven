@@ -12,6 +12,10 @@ public enum MinigameType
     Pendulum = 6,
     Align = 7,
     Reload = 8,
+    Valve = 9,
+    Current = 10,
+    CircuitBreaker = 11,
+    Wires = 12,
 }
  
 public abstract class MinigameBase : MonoBehaviour

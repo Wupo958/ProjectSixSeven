@@ -83,6 +83,9 @@ public abstract class MinigameStation : Interactable
         if (IsServer && _hub != null && _stationIndex >= 0) _hub.SendEvent(_stationIndex, code);
     }
  
+    protected ulong Holder => _hub != null && _stationIndex >= 0 ? _hub.HolderOf(_stationIndex) : StationHub.Free;
+    protected virtual int CurrentDifficulty => _difficulty;
+
     protected void SetActiveState(bool active)
     {
         if (active == IsActive) return;
@@ -157,7 +160,7 @@ public abstract class MinigameStation : Interactable
  
     private void StartMinigame(PlayerInteractor player)
     {
-        MinigameHost.Instance.Run(_minigame, _difficulty, player,
+        MinigameHost.Instance.Run(_minigame, CurrentDifficulty, player,
             onSuccess: () =>
             {
                 if (!IsAvailable || !gameObject.activeInHierarchy) return;

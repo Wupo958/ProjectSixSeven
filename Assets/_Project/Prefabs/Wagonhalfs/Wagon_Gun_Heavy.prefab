@@ -776,7 +776,7 @@ GameObject:
   - component: {fileID: 3043885191585033408}
   - component: {fileID: 7008883734306772405}
   - component: {fileID: 9030185128830096257}
-  - component: {fileID: 3915065651966363298}
+  - component: {fileID: 2511353771678128000}
   m_Layer: 3
   m_Name: Sphere (3)
   m_TagString: Untagged
@@ -877,7 +877,7 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.7
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &3915065651966363298
+--- !u!114 &2511353771678128000
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -886,17 +886,24 @@ MonoBehaviour:
   m_GameObject: {fileID: 7522219293470575153}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 588fc13d0269bd84d98f4ceee3ca0a97, type: 3}
+  m_Script: {fileID: 11500000, guid: 9a259ead618c1f8448f96565519100b2, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SuperficialDefect
-  _displayName: Superficial Defect
-  _requiredItem: {fileID: 11400000, guid: 7da2f5dbdde984c4d80deea677654c57, type: 2}
-  _minigame: 0
-  _difficulty: 10
+  m_EditorClassIdentifier: Assembly-CSharp::WiresDefect
+  _displayName: Ripped Wires
+  _requiredItem: {fileID: 11400000, guid: 6bdfb0d02846ddd4a9925331b33249b8, type: 2}
+  _minigame: 12
+  _difficulty: 3
   _exclusive: 1
-  _activeVisual: {fileID: 0}
+  _activeVisual: {fileID: 7172200503638386023}
   _renderers: []
   _brokenMaterialOverride: {fileID: 2100000, guid: 3f80b21e875d8b44f806a0090c922b3a, type: 2}
+  _fault: 4
+  _onFunctionLost:
+    m_PersistentCalls:
+      m_Calls: []
+  _onFunctionRestored:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &7997845042607251617
 GameObject:
   m_ObjectHideFlags: 0
@@ -1031,6 +1038,77 @@ MonoBehaviour:
   _renderers: []
   _brokenMaterialOverride: {fileID: 2100000, guid: 3f80b21e875d8b44f806a0090c922b3a, type: 2}
   _fault: 4
+--- !u!1001 &2900829567058898814
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 8466984599611078745}
+    m_Modifications:
+    - target: {fileID: 763146563454889005, guid: 7cf033d492c983a42b9a92a2528bf54b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.601
+      objectReference: {fileID: 0}
+    - target: {fileID: 763146563454889005, guid: 7cf033d492c983a42b9a92a2528bf54b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 763146563454889005, guid: 7cf033d492c983a42b9a92a2528bf54b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.24
+      objectReference: {fileID: 0}
+    - target: {fileID: 763146563454889005, guid: 7cf033d492c983a42b9a92a2528bf54b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 763146563454889005, guid: 7cf033d492c983a42b9a92a2528bf54b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 763146563454889005, guid: 7cf033d492c983a42b9a92a2528bf54b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 763146563454889005, guid: 7cf033d492c983a42b9a92a2528bf54b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 763146563454889005, guid: 7cf033d492c983a42b9a92a2528bf54b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 763146563454889005, guid: 7cf033d492c983a42b9a92a2528bf54b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 763146563454889005, guid: 7cf033d492c983a42b9a92a2528bf54b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5460921606526241305, guid: 7cf033d492c983a42b9a92a2528bf54b, type: 3}
+      propertyPath: m_Name
+      value: FX_Zap
+      objectReference: {fileID: 0}
+    - target: {fileID: 5460921606526241305, guid: 7cf033d492c983a42b9a92a2528bf54b, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7cf033d492c983a42b9a92a2528bf54b, type: 3}
+--- !u!4 &2510454283354702675 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 763146563454889005, guid: 7cf033d492c983a42b9a92a2528bf54b, type: 3}
+  m_PrefabInstance: {fileID: 2900829567058898814}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &7172200503638386023 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5460921606526241305, guid: 7cf033d492c983a42b9a92a2528bf54b, type: 3}
+  m_PrefabInstance: {fileID: 2900829567058898814}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8217517768857624498
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1196,6 +1274,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: f3e7a5152146bc84abaaa2a792d9a024, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6232954224891797486}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: f3e7a5152146bc84abaaa2a792d9a024, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2510454283354702675}
     - targetCorrespondingSourceObject: {fileID: -5460138236659632326, guid: f3e7a5152146bc84abaaa2a792d9a024, type: 3}
       insertIndex: -1
       addedObject: {fileID: 399680587416633800}
@@ -1265,7 +1346,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponStation
   _weapon: {fileID: 4697454144679310229}
   _seatAnchor: {fileID: 1627928094923808755}
-  _leaveKey: 20
 --- !u!65 &3329038140750882026
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1327,6 +1407,8 @@ MonoBehaviour:
   - {fileID: 7522219293470575153}
   _spawnAnchors: []
   _displayName: Heavy Gun Wagon
+  _weight: 10
+  _cost: 100
   _destroyedPrefab: {fileID: 8106230332829546911, guid: bb992fc224319624f8dc50f69ab38716, type: 3}
 --- !u!65 &2221166405748365186
 BoxCollider:
@@ -1539,11 +1621,6 @@ MonoBehaviour:
   _projectilePrefab: {fileID: 6368186506939396444, guid: 7a2a2522329bdc14982433d7cc0f80cd, type: 3}
   _aimSendRate: 20
   _remoteAimSmoothing: 12
-  _pitchUpKey: 37
-  _pitchDownKey: 33
-  _yawLeftKey: 15
-  _yawRightKey: 18
-  _fireKey: 1
   _zoomLerp: 8
 --- !u!65 &7711163826550881602
 BoxCollider:
