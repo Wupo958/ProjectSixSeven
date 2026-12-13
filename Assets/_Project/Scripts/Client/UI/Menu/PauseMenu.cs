@@ -71,7 +71,7 @@ public class PauseMenu : MonoBehaviour
 
     private bool CanOpen()
     {
-        if (!IsInGameplay || TrainBuilderUI.IsOpenInGame || TrainBuilderUI.ClosedFrame == Time.frameCount)
+        if (!IsInGameplay || CutsceneDirector.IsPlaying || TrainBuilderUI.IsOpenInGame || TrainBuilderUI.ClosedFrame == Time.frameCount)
         {
             return false;
         }

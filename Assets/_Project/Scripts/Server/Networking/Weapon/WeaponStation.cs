@@ -78,7 +78,7 @@ public sealed class WeaponStation : Interactable
  
     private void Update()
     {
-        if (_localRider == null || PauseMenu.IsOpen)
+        if (_localRider == null || PauseMenu.IsOpen || CutsceneDirector.IsPlaying)
         {
             return;
         }
