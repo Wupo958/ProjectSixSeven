@@ -1,0 +1,160 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 604afb928d2d864438a616aa63bbb5e0, type: 3}
+  m_Name: AudioLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::AudioLibrary
+  CalmMusic:
+    Clips:
+    - {fileID: 8300000, guid: d8fc3d02ef1bbed49a7903ba02198253, type: 3}
+    - {fileID: 8300000, guid: a10cf49c85c0d2f4bb1502c28b9ae654, type: 3}
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  CombatMusic:
+    Clips:
+    - {fileID: 8300000, guid: ed0472c2765694c488f27872b339cc4a, type: 3}
+    - {fileID: 8300000, guid: c931fed541735cf42ba0fe27967b8084, type: 3}
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  StationMusic:
+    Clips:
+    - {fileID: 8300000, guid: 0e9af1f81e809e043a4170ce9614ba34, type: 3}
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  Weapons: []
+  DefaultFire:
+    Clips:
+    - {fileID: 8300000, guid: 9afb5c3451cb7e242a8c4e55e39510c2, type: 3}
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  DefaultReload:
+    Clips:
+    - {fileID: 8300000, guid: 9afb5c3451cb7e242a8c4e55e39510c2, type: 3}
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  TrainHit:
+    Clips: []
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  ProjectileImpact:
+    Clips: []
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  EnemyHit:
+    Clips:
+    - {fileID: 8300000, guid: 9afb5c3451cb7e242a8c4e55e39510c2, type: 3}
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  Explosion:
+    Clips:
+    - {fileID: 8300000, guid: 9afb5c3451cb7e242a8c4e55e39510c2, type: 3}
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  WagonExplosion:
+    Clips: []
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  DefectBroken:
+    Clips: []
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  DefectRepaired:
+    Clips: []
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  FireAlarm:
+    Clips:
+    - {fileID: 8300000, guid: 9afb5c3451cb7e242a8c4e55e39510c2, type: 3}
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  SteamHiss:
+    Clips: []
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  PanelBuzz:
+    Clips: []
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  Zap:
+    Clips: []
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  PowerDown:
+    Clips: []
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  MaintenanceDue:
+    Clips: []
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  TurretSqueak:
+    Clips: []
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  BoltsClatter:
+    Clips: []
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  MinigameStart:
+    Clips: []
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  MinigameSuccess:
+    Clips: []
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  MinigameFail:
+    Clips: []
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  AlarmLokCritical:
+    Clips: []
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  AlarmFuelLow:
+    Clips: []
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  AlarmWagonCritical:
+    Clips: []
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60
+  Wind:
+    Clips: []
+    Volume: 1
+    Pitch: {x: 0.95, y: 1.05}
+    MaxDistance: 60

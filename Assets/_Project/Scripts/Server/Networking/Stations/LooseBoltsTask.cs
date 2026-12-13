@@ -9,6 +9,8 @@ public sealed class LooseBoltsTask : WeaponMaintenanceTask
     private void Reset() => SetDefaults("Loose Bolts", MinigameType.Pendulum, 5);
  
     protected override string ActionVerb => "Tighten";
+
+    protected override Sfx DueRepeatSound => Sfx.BoltsClatter;
  
     public override void ModifyWeapon(ref WeaponModifiers modifiers) =>
         modifiers.ReloadSpeed *= 1f - _maxSlowdown * Severity;

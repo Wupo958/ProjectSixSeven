@@ -14,6 +14,9 @@ public abstract class Defect : MinigameStation
     [SerializeField] private Material _brokenMaterialOverride;
  
     private Material[][] _originalMaterials;
+
+    protected override Sfx ActivatedSound => Sfx.DefectBroken;
+    protected override Sfx CompletedSound => Sfx.DefectRepaired;
  
     protected TrainHealth Train { get; private set; }
     public int WagonIndex { get; private set; } = -1;
