@@ -48,17 +48,21 @@ public sealed class WeaponProjectile : NetworkBehaviour
     private void Impact(Collider hitCollider, Vector3 point)
     {
         float radius = _ammo != null ? _ammo.ExplosionRadius * _impactScale : 0f;
- 
+        Sfx sound;
+
         if (radius > 0f)
         {
             Explode(point, radius);
+            sound = Sfx.Explosion;
         }
         else
         {
             IDamageable target = hitCollider.GetComponentInParent<IDamageable>();
             if (target != null) Hit(target, point);
+            sound = target is EnemyBase ? Sfx.EnemyHit : Sfx.ProjectileImpact;
         }
- 
+
+        TrainAudio.PlayAt(sound, point);
         if (TrainWeapons.Instance != null) TrainWeapons.Instance.PlayImpact(_ammo, point, _impactScale);
     }
  

@@ -9,6 +9,8 @@ public sealed class RustyCogsTask : WeaponMaintenanceTask
     private void Reset() => SetDefaults("Rusty Cogs", MinigameType.Rhythm, 3);
  
     protected override string ActionVerb => "Oil";
+
+    protected override Sfx DueRepeatSound => Sfx.TurretSqueak;
  
     public override void ModifyWeapon(ref WeaponModifiers modifiers) =>
         modifiers.AimSpeed *= 1f - _maxSlowdown * Severity;
