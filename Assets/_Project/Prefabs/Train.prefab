@@ -20,6 +20,7 @@ GameObject:
   - component: {fileID: -3342145112234703902}
   - component: {fileID: 2292178608914882395}
   - component: {fileID: 37313549937055046}
+  - component: {fileID: -3484682325041748184}
   m_Layer: 0
   m_Name: Train
   m_TagString: Untagged
@@ -252,3 +253,21 @@ MonoBehaviour:
   _tipDrop: 1.5
   _removeAfter: 8
   _lostForWholeRun: 1
+--- !u!114 &-3484682325041748184
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 669473586591985552}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 090c6d38c7f9b7b46be240b20b3ff553, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrainAudio
+  ShowTopMostFoldoutHeaderGroup: 1
+  _lokAlarmBelow: 0.25
+  _fuelAlarmBelow: 0.15
+  _wagonAlarms: 1
+  _checkInterval: 0.5
+  _windAtStandstill: 0

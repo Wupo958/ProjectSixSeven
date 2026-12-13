@@ -222,7 +222,7 @@ MonoBehaviour:
   _whileDue:
     m_PersistentCalls:
       m_Calls: []
-  _repeatEvery: 0
+  _repeatEvery: 5
   _weapon: {fileID: 0}
   _maxSlowdown: 0.5
 --- !u!1 &3279289539651271636
@@ -699,7 +699,7 @@ MonoBehaviour:
   _whileDue:
     m_PersistentCalls:
       m_Calls: []
-  _repeatEvery: 0
+  _repeatEvery: 5
   _weapon: {fileID: 0}
   _maxSlowdown: 0.5
 --- !u!1 &5953649606091247334

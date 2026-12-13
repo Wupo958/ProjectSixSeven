@@ -41,6 +41,7 @@ public abstract class MinigameBase : MonoBehaviour
         _onFail = onFail;
  
         gameObject.SetActive(true);
+        AudioManager.Play2D(Sfx.MinigameStart);
         OnBegin();
     }
  
@@ -51,6 +52,7 @@ public abstract class MinigameBase : MonoBehaviour
         Action cb = _onSuccess;
         Close();
         cb?.Invoke();
+        AudioManager.Play2D(Sfx.MinigameSuccess);
     }
  
     protected void Cancel()
@@ -65,6 +67,7 @@ public abstract class MinigameBase : MonoBehaviour
         Action cb = _onFail;
         Close();
         cb?.Invoke();
+        AudioManager.Play2D(Sfx.MinigameFail);
     }
  
     private void Close()

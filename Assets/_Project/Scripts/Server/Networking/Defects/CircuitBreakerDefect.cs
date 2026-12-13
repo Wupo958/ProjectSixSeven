@@ -20,6 +20,8 @@ public sealed class CircuitBreakerDefect : Defect
     [SerializeField, Min(1)] private int _maxBreakers = 10;
  
     private int _extraBreakers;   
+
+    protected override Sfx ActivatedSound => Sfx.PowerDown;
  
     private void Reset() => SetDefaults("Circuit Breaker", MinigameType.CircuitBreaker, 3);
  

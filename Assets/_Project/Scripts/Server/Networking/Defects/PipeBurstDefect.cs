@@ -25,6 +25,7 @@ public sealed class PipeBurstDefect : Defect
     private void Reset() => SetDefaults("Burst Pipe", MinigameType.Valve, 3);
  
     protected override string ActionVerb => "Seal";
+    protected override Sfx ActiveLoopSound => Sfx.SteamHiss;
  
     // ----- active: steam -----------------------------------------------------------
  

@@ -153,7 +153,11 @@ public sealed class TrainHealth : NetworkBehaviour
 
         if (DebugCheats.TrainGodMode) return;
 
-        if (GameSession.Instance != null) GameSession.Instance.AddDamage(damage);
+        if (GameSession.Instance != null)
+        {
+            GameSession.Instance.AddDamage(damage);
+            TrainAudio.PlayAt(Sfx.TrainHit, hitPos);
+        }
 
         if (_lok != null && hitCollider != null && hitCollider.transform.IsChildOf(_lok))
         {
@@ -494,6 +498,7 @@ public sealed class TrainHealth : NetworkBehaviour
         if (GameSession.Instance != null)
         {
             GameSession.Instance.AddDamage(damage);
+            TrainAudio.PlayAt(Sfx.TrainHit, hitPos);
         }
 
         if (target == 0)
@@ -686,9 +691,12 @@ public sealed class TrainHealth : NetworkBehaviour
     [ClientRpc]
     private void WagonExplosionClientRpc(int wagon)
     {
-        if (_wagonExplosionEffect == null || !InRange(wagon)) return;
+        if (!InRange(wagon)) return;
 
         Transform car = _wagons[wagon].transform;
+        AudioManager.PlayAt(Sfx.WagonExplosion, car.position);
+
+        if (_wagonExplosionEffect == null) return;
         GameObject effect = Instantiate(_wagonExplosionEffect, car.position, Quaternion.identity, car);
         Destroy(effect, 5f);
     }

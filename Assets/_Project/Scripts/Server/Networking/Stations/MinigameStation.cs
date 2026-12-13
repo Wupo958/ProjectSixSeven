@@ -85,13 +85,29 @@ public abstract class MinigameStation : Interactable
  
     protected ulong Holder => _hub != null && _stationIndex >= 0 ? _hub.HolderOf(_stationIndex) : StationHub.Free;
     protected virtual int CurrentDifficulty => _difficulty;
+    protected virtual Sfx ActivatedSound => Sfx.None;
+    protected virtual Sfx CompletedSound => Sfx.None;
+    protected virtual Sfx ActiveLoopSound => Sfx.None;
+    private AudioLoop _activeLoop;
 
     protected void SetActiveState(bool active)
     {
         if (active == IsActive) return;
         IsActive = active;
-        if (active) OnActivated();
-        else OnCompleted();
+
+        if (active)
+        {
+            AudioManager.PlayAt(ActivatedSound, transform.position);
+            _activeLoop = AudioManager.Loop(ActiveLoopSound, transform);
+            OnActivated();
+        }
+        else
+        {
+            _activeLoop?.Stop();
+            _activeLoop = null;
+            AudioManager.PlayAt(CompletedSound, transform.position);
+            OnCompleted();
+        }
     }
  
     protected virtual void Update()

@@ -30,6 +30,8 @@ public sealed class ElectricalPanelDefect : Defect
     [SerializeField] private StatusEffect _failEffect;
  
     private float _nextZap;
+
+    protected override Sfx ActiveLoopSound => Sfx.PanelBuzz;
  
     private void Reset() => SetDefaults("Electrical Panel", MinigameType.Current, 4);
  
@@ -69,6 +71,7 @@ public sealed class ElectricalPanelDefect : Defect
         if (code != ZapEvent) return;
  
         _onZap?.Invoke();
+        AudioManager.PlayAt(Sfx.Zap, transform.position);
         if (_zapVisual != null)
         {
             GameObject zap = Instantiate(_zapVisual, transform.position, Quaternion.identity, transform.parent);
