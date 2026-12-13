@@ -14,6 +14,9 @@ public sealed class HoldMinigame : MinigameBase
     [Header("Rules")]
     [Tooltip("Progress lost per second while not holding (0 = it just pauses). 1 = a full bar per second.")]
     [SerializeField, Min(0f)] private float _drainPerSecond = 0f;
+
+    [Tooltip("Letting go before the bar is full fails the minigame (e.g. a valve blasting steam). Off: letting go just pauses or drains.")]
+    [SerializeField] private bool _failOnRelease = false;
  
     private float _progress; // 0..1
     private int _shownPercent = -1;
@@ -35,6 +38,11 @@ public sealed class HoldMinigame : MinigameBase
  
         if (GameInput.Get("MinigameAction").IsPressed())
             _progress += Time.deltaTime / Difficulty;
+        else if (_failOnRelease && _progress > 0f)
+        {
+            Fail();
+            return;
+        }
         else
             _progress -= _drainPerSecond * Time.deltaTime;
  

@@ -30,8 +30,7 @@ public sealed class FireDefect : Defect
     [SerializeField, Min(0f)] private float _spreadRange = 4f;
  
     [Header("Fire - stored ammo")]
-    [Tooltip("Seconds burning until explosive things in this half's Storage Area blow up. " +
-             "Again every this many seconds while burning.")]
+    [Tooltip("Seconds burning until explosive things in this half's Storage Area blow up. Again every this many seconds while burning.")]
     [SerializeField, Min(0.1f)] private float _explodeAfter = 10f;
  
     [Tooltip("Wagon damage per storage slot with explosives (GDD: 10 per storage slot used for ammunition).")]
@@ -58,6 +57,7 @@ public sealed class FireDefect : Defect
     private float _nextTick;
     private float _nextSpread;
     private float _nextExplosionCheck;
+    protected override Sfx ActiveLoopSound => Sfx.FireAlarm;
  
     private void Reset() => SetDefaults("Fire", MinigameType.Mash, 15);
  
@@ -134,7 +134,9 @@ public sealed class FireDefect : Defect
  
     public override void OnStationEvent(int code)
     {
-        if (code != ExplosionEvent || _explosionEffect == null || _storage == null) return;
+        if (code != ExplosionEvent || _storage == null) return;
+        AudioManager.PlayAt(Sfx.Explosion, _storage.transform.position);
+        if (_explosionEffect == null) return;
  
         GameObject effect = Instantiate(_explosionEffect, _storage.transform.position, Quaternion.identity, _storage.transform);
         Destroy(effect, 5f);

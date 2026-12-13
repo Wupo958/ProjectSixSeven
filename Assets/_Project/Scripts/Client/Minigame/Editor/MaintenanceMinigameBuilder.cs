@@ -37,6 +37,9 @@ public static class MaintenanceMinigameBuilder
         Create(host, "PendulumMinigame", BuildPendulum, created, skipped);
         Create(host, "AlignMinigame", BuildAlign, created, skipped);
         Create(host, "ReloadMinigame", BuildReload, created, skipped);
+        Create(host, "CurrentMinigame", BuildCurrent, created, skipped);
+        Create(host, "CircuitBreakerMinigame", BuildBreaker, created, skipped);
+        Create(host, "WiresMinigame", BuildWires, created, skipped);
  
         AddToHost(host, created);
         EditorSceneManager.MarkSceneDirty(host.gameObject.scene);
@@ -126,6 +129,22 @@ public static class MaintenanceMinigameBuilder
  
         var game = panel.gameObject.AddComponent<ProgressMinigame>();
         Wire(game, (int)MinigameType.Reload, ("_label", label), ("_circle", fill));
+        return game;
+    }
+
+    private static MinigameBase BuildCurrent(Transform parent, string name)
+    {
+        RectTransform panel = Panel(parent, name, new Vector2(560, 240));
+        TMP_Text label = Label(panel);
+        Image lamp = Element(panel, "Lamp", s_circleSprite, new Color(0.3f, 0.9f, 0.4f), new Vector2(56, 56), new Vector2(0, -30));
+
+        Element(panel, "MeterBack", s_panelSprite, new Color(1f, 1f, 1f, 0.15f), new Vector2(440, 22), new Vector2(0, -85), Image.Type.Sliced);
+        Image meter = Element(panel, "Meter", s_panelSprite, new Color(0.55f, 0.8f, 1f), new Vector2(440, 22), new Vector2(0, -85), Image.Type.Filled);
+        meter.fillMethod = Image.FillMethod.Horizontal;
+        meter.fillAmount = 0f;
+
+        var game = panel.gameObject.AddComponent<CurrentMinigame>();
+        Wire(game, (int)MinigameType.Current, ("_label", label), ("_meter", meter), ("_lamp", lamp));
         return game;
     }
  
@@ -224,5 +243,59 @@ public static class MaintenanceMinigameBuilder
             list.GetArrayElementAtIndex(i).objectReferenceValue = game;
         }
         so.ApplyModifiedProperties();
+    }
+
+    private static MinigameBase BuildBreaker(Transform parent, string name)
+    {
+        RectTransform panel = Panel(parent, name, new Vector2(640, 380));
+        TMP_Text label = Label(panel);
+
+        for (int row = 0; row < 2; row++)
+            for (int col = 0; col < 5; col++)
+                Breaker(panel, $"Breaker {row * 5 + col + 1}", new Vector2(-220 + col * 110, 10 - row * 150));
+
+        var game = panel.gameObject.AddComponent<CircuitBreakerMinigame>();
+        Wire(game, (int)MinigameType.CircuitBreaker, ("_label", label));
+        return game;
+    }
+
+    private static void Breaker(Transform parent, string name, Vector2 pos)
+    {
+        Image body = Element(parent, name, s_panelSprite, new Color(0.25f, 0.25f, 0.28f), new Vector2(56, 84), pos, Image.Type.Sliced);
+        body.raycastTarget = true;
+        Button button = body.gameObject.AddComponent<Button>();
+        button.targetGraphic = body;
+
+        Image handle = Element(body.transform, "Handle", s_panelSprite, new Color(0.85f, 0.85f, 0.85f), new Vector2(18, 34), Vector2.zero, Image.Type.Sliced);
+        handle.rectTransform.pivot = new Vector2(0.5f, 0f);
+        handle.rectTransform.anchoredPosition = Vector2.zero;
+
+        Image lamp = Element(body.transform, "Lamp", s_circleSprite, new Color(0.45f, 1f, 0.45f), new Vector2(18, 18), new Vector2(0, 58));
+
+        var breaker = body.gameObject.AddComponent<BreakerSwitch>();
+        var so = new SerializedObject(breaker);
+        so.FindProperty("_button").objectReferenceValue = button;
+        so.FindProperty("_handle").objectReferenceValue = handle.rectTransform;
+        so.FindProperty("_lamp").objectReferenceValue = lamp;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static MinigameBase BuildWires(Transform parent, string name)
+    {
+        RectTransform panel = Panel(parent, name, new Vector2(620, 380));
+        TMP_Text label = Label(panel);
+
+        Image left = Element(panel, "LeftBlock", s_panelSprite, new Color(0.18f, 0.18f, 0.2f), new Vector2(170, 110), new Vector2(-140, -110), Image.Type.Sliced);
+        Image right = Element(panel, "RightBlock", s_panelSprite, new Color(0.18f, 0.18f, 0.2f), new Vector2(170, 110), new Vector2(140, -110), Image.Type.Sliced);
+
+        var game = panel.gameObject.AddComponent<WiresMinigame>();
+        Wire(game, (int)MinigameType.Wires,
+            ("_label", label), ("_leftBlock", left.rectTransform), ("_rightBlock", right.rectTransform),
+            ("_plugSprite", s_circleSprite));
+
+        var so = new SerializedObject(game);
+        so.FindProperty("_usesMouse").boolValue = true;
+        so.ApplyModifiedPropertiesWithoutUndo();
+        return game;
     }
 }
