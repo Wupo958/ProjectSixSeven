@@ -263,7 +263,7 @@ public abstract class WeaponBase : MonoBehaviour
  
         if (IsLocalGunner)
         {
-            if (!PauseMenu.IsOpen)
+            if (!PauseMenu.IsOpen && !CutsceneDirector.IsPlaying)
             {
                 HandleGunnerInput(Time.deltaTime);
             }

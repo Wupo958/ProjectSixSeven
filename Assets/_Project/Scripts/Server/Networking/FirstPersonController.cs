@@ -56,7 +56,7 @@ public class FirstPersonController : NetworkBehaviour
     {
         get
         {
-            return isInputBlocked || PauseMenu.IsOpen;
+            return isInputBlocked || PauseMenu.IsOpen || CutsceneDirector.IsPlaying;
         }
         set
         {
@@ -165,7 +165,7 @@ public class FirstPersonController : NetworkBehaviour
             return;
         }
  
-        if (ControlSuspended)
+        if (ControlSuspended || CutsceneDirector.IsPlaying)
             return;
 
         if (Dead)

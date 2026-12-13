@@ -55,16 +55,27 @@ public class TrackEndVictory : NetworkBehaviour
         hasWon = true;
         Debug.Log("REACHED END OF TRACK - VICTORY");
 
-        if (PlayerLifecycle.Main != null)
-        {
-            PlayerLifecycle.Main.DespawnAllPlayers();
-        }
-
         EnemyBase.DespawnAll();
 
         if (GameSession.Instance != null)
         {
             GameSession.Instance.EndLevel(true);
+        }
+
+        if (CutsceneDirector.Instance == null)
+        {
+            ShowWinScreen();
+            return;
+        }
+
+        CutsceneDirector.Instance.PlayForAll(CutsceneId.Win, ShowWinScreen);
+    }
+
+    private void ShowWinScreen()
+    {
+        if (PlayerLifecycle.Main != null)
+        {
+            PlayerLifecycle.Main.DespawnAllPlayers();
         }
 
         NetworkManager.Singleton.SceneManager.LoadScene(winScene, LoadSceneMode.Single);

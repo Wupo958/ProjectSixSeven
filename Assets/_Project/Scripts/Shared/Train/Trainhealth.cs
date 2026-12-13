@@ -326,16 +326,27 @@ public sealed class TrainHealth : NetworkBehaviour
             return;
         }
 
-        if (PlayerLifecycle.Main != null)
-        {
-            PlayerLifecycle.Main.DespawnAllPlayers();
-        }
-
         EnemyBase.DespawnAll();
 
         if (GameSession.Instance != null)
         {
             GameSession.Instance.EndLevel(false);
+        }
+
+        if (CutsceneDirector.Instance == null)
+        {
+            ShowLoseScreen();
+            return;
+        }
+
+        CutsceneDirector.Instance.PlayForAll(CutsceneId.Lose, ShowLoseScreen);
+    }
+
+    private void ShowLoseScreen()
+    {
+        if (PlayerLifecycle.Main != null)
+        {
+            PlayerLifecycle.Main.DespawnAllPlayers();
         }
 
         NetworkManager.Singleton.SceneManager.LoadScene(loseScene, LoadSceneMode.Single);

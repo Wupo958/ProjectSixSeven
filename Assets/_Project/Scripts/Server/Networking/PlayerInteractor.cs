@@ -74,7 +74,7 @@ public sealed class PlayerInteractor : NetworkBehaviour
     {
         if (!IsOwner) return;
  
-        if (Busy || PauseMenu.IsOpen)
+        if (Busy || PauseMenu.IsOpen || CutsceneDirector.IsPlaying)
         {
             CancelThrow();
             SetPrompt(string.Empty);
