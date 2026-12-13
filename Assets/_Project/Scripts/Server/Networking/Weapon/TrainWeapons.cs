@@ -117,6 +117,7 @@ public sealed class TrainWeapons : NetworkBehaviour
         s.Loaded = Mathf.Min(_weapons[i].Capacity, rounds + _weapons[i].RoundsPerLoad);
         s.AmmoItemId = ammoItemId;
         _states[i] = s;
+        ReloadClientRpc(i);
     }
  
     [ServerRpc(RequireOwnership = false)]
@@ -130,6 +131,21 @@ public sealed class TrainWeapons : NetworkBehaviour
         s.Loaded -= 1;
         _states[i] = s;
         _weapons[i].FireShot(AmmoOf(s.AmmoItemId), s.Occupant);
+        ShotClientRpc(i);
+    }
+
+    [ClientRpc]
+    private void ShotClientRpc(int i)
+    {
+        if (i >= 0 && i < _weapons.Length && _weapons[i] != null)
+            AudioManager.PlayWeapon(_weapons[i].Definition, false, _weapons[i].SoundPosition);
+    }
+
+    [ClientRpc]
+    private void ReloadClientRpc(int i)
+    {
+        if (i >= 0 && i < _weapons.Length && _weapons[i] != null)
+            AudioManager.PlayWeapon(_weapons[i].Definition, true, _weapons[i].SoundPosition);
     }
  
     // ----- impacts ---------------------------------------------------------------
