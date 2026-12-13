@@ -89,6 +89,7 @@ public abstract class WeaponBase : MonoBehaviour
     // ----- public API ---------------------------------------------
  
     public WeaponDefinition Definition => _definition;
+    public Vector3 SoundPosition => _muzzle != null ? _muzzle.position : transform.position;
     public Transform CameraAnchor => _cameraAnchor;
     public ulong Occupant => State.Occupant;
     public bool IsOccupied => State.Occupant != NoOccupant;

@@ -918,7 +918,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrainBuilderUI
   _panel: {fileID: 375389094}
-  _toggleKey: 34
   _hostOnly: 0
   _rowContainer: {fileID: 292940263}
   _rowTemplate: {fileID: 1519052858}
@@ -5947,7 +5946,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VoiceChatManager
   conversationalDistance: 5
   audibleDistance: 10
-  muteToggleKey: 27
 --- !u!4 &1523303864
 Transform:
   m_ObjectHideFlags: 0
@@ -6781,6 +6779,77 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1681242259}
   m_CullTransparentMesh: 1
+--- !u!1 &1700178530
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1700178533}
+  - component: {fileID: 1700178532}
+  - component: {fileID: 1700178531}
+  m_Layer: 0
+  m_Name: Audio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1700178531
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1700178530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2c715fc2a822ff44adb54728e7363be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MusicDirector
+  _fadeSeconds: 2.5
+  _combatLinger: 6
+  _settleSeconds: 1
+  _checkInterval: 0.5
+--- !u!114 &1700178532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1700178530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed6b18a5d58ee414291bbe8a856333d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AudioManager
+  _library: {fileID: 11400000, guid: 29d857dc04aa1af4388af12e5682c4c3, type: 2}
+  _mixer: {fileID: 24100000, guid: 5990f4dd7a2e87a48898875e68a8092f, type: 2}
+  _sfxGroup: {fileID: 609102990412052603, guid: 5990f4dd7a2e87a48898875e68a8092f, type: 2}
+  _musicGroup: {fileID: -1854431827635485016, guid: 5990f4dd7a2e87a48898875e68a8092f, type: 2}
+  _sfxVolumeParameter: SfxVolume
+  _musicVolumeParameter: MusicVolume
+  _voices: 32
+  _fullVolumeDistance: 3
+  _logRequests: 0
+  _listenerCheckInterval: 0.25
+--- !u!4 &1700178533
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1700178530}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -641.0514, y: -0.00001, z: 58985.44}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1727250355
 GameObject:
   m_ObjectHideFlags: 0
@@ -7882,3 +7951,4 @@ SceneRoots:
   - {fileID: 1357313225}
   - {fileID: 1097701154}
   - {fileID: 1523303864}
+  - {fileID: 1700178533}
