@@ -2,15 +2,13 @@ using UnityEngine;
 
 public sealed class Wagonhalf : MonoBehaviour
 {
-    [Tooltip("Additional explosive dmg this wagon half deals to the wagon when destroyed")]
+    [Tooltip("Explosive value. When this wagon is destroyed it explodes with the sum of both halves (plus stored ammo): everyone in it dies and both neighbouring wagons take that much damage.")]
     [SerializeField] private int _explosiveDamage = 0;
 
-    [Tooltip("Objects on this half that swap to the borken material when a defect triggers. " + 
-             "One per possible defect.")]
+    [Tooltip("Objects on this half that swap to the borken material when a defect triggers. One per possible defect.")]
     [SerializeField] private GameObject[] _damagePoints;
 
-    [Tooltip("Optional: where players spawn on this half. Leave empty and the builder " +
-         "drops one in the middle of the wagon automatically.")]
+    [Tooltip("Optional: where players spawn on this half. Leave empty and the builder drops one in the middle of the wagon automatically.")]
     [SerializeField] private Transform[] _spawnAnchors;
 
     [Tooltip("Name shown in the train builder. Falls back to the prefab name.")]
