@@ -12,6 +12,10 @@ public enum MinigameType
     Pendulum = 6,
     Align = 7,
     Reload = 8,
+    Valve = 9,
+    Current = 10,
+    CircuitBreaker = 11,
+    Wires = 12,
 }
  
 public abstract class MinigameBase : MonoBehaviour
@@ -37,6 +41,7 @@ public abstract class MinigameBase : MonoBehaviour
         _onFail = onFail;
  
         gameObject.SetActive(true);
+        AudioManager.Play2D(Sfx.MinigameStart);
         OnBegin();
     }
  
@@ -47,6 +52,7 @@ public abstract class MinigameBase : MonoBehaviour
         Action cb = _onSuccess;
         Close();
         cb?.Invoke();
+        AudioManager.Play2D(Sfx.MinigameSuccess);
     }
  
     protected void Cancel()
@@ -61,6 +67,7 @@ public abstract class MinigameBase : MonoBehaviour
         Action cb = _onFail;
         Close();
         cb?.Invoke();
+        AudioManager.Play2D(Sfx.MinigameFail);
     }
  
     private void Close()
