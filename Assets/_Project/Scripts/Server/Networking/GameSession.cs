@@ -199,6 +199,7 @@ public sealed class GameSession : NetworkBehaviour
 
     public void EndLevel(bool won)
     {
+        if (TrainDecoupling.Instance != null) TrainDecoupling.Instance.CommitLosses();
         if (!IsServer || !levelRunning)
         {
             return;

@@ -35,6 +35,8 @@ public abstract class MaintenanceTask : MinigameStation
  
     protected override bool IsAvailable => IsActive && Hub != null;
     protected override string ActionVerb => "Fix";
+    protected override Sfx ActivatedSound => Sfx.MaintenanceDue;
+    protected virtual Sfx DueRepeatSound => Sfx.None;
  
     protected virtual void Awake()
     {
@@ -73,6 +75,7 @@ public abstract class MaintenanceTask : MinigameStation
         {
             _nextRepeat = Time.time + _repeatEvery;
             _whileDue?.Invoke();
+            AudioManager.PlayAt(DueRepeatSound, transform.position);
         }
  
         if (!IsServer || IsActive || Hub == null || !Hub.IsSpawned || StationIndex < 0) return;

@@ -855,7 +855,7 @@ GameObject:
   - component: {fileID: 3392557848726683676}
   - component: {fileID: 4036118813960792024}
   - component: {fileID: 6355110440584288764}
-  - component: {fileID: 7614779569047712138}
+  - component: {fileID: 8417277579110649398}
   m_Layer: 3
   m_Name: Sphere (3)
   m_TagString: Untagged
@@ -956,7 +956,7 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.7
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &7614779569047712138
+--- !u!114 &8417277579110649398
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -965,17 +965,22 @@ MonoBehaviour:
   m_GameObject: {fileID: 8581266556720040806}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 588fc13d0269bd84d98f4ceee3ca0a97, type: 3}
+  m_Script: {fileID: 11500000, guid: 97b5b4766b844c04ba40b01f99af2197, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SuperficialDefect
-  _displayName: Superficial Defect
-  _requiredItem: {fileID: 11400000, guid: 7da2f5dbdde984c4d80deea677654c57, type: 2}
-  _minigame: 0
-  _difficulty: 10
+  m_EditorClassIdentifier: Assembly-CSharp::PipeBurstDefect
+  _displayName: Burst Pipe
+  _requiredItem: {fileID: 11400000, guid: f50b4ecf5e6314b4e822836615a512e0, type: 2}
+  _minigame: 9
+  _difficulty: 3
   _exclusive: 1
-  _activeVisual: {fileID: 0}
+  _activeVisual: {fileID: 5616580856770216223}
   _renderers: []
   _brokenMaterialOverride: {fileID: 2100000, guid: 3f80b21e875d8b44f806a0090c922b3a, type: 2}
+  _steamEffect: {fileID: 11400000, guid: 839e7d6611bfba24c8f06995cad9ed5e, type: 2}
+  _steamRadius: 1.5
+  _steamHeight: 2
+  _checkInterval: 0.25
+  _failEffect: {fileID: 11400000, guid: d3357290467d07e448b1d45244d10910, type: 2}
 --- !u!1 &9082478601556306814
 GameObject:
   m_ObjectHideFlags: 0
@@ -1185,6 +1190,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: c55206a8d88a367489f142b04f1dd900, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6004997633496450519}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: c55206a8d88a367489f142b04f1dd900, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5421632948392068184}
     - targetCorrespondingSourceObject: {fileID: 3201743119096686383, guid: c55206a8d88a367489f142b04f1dd900, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8345318384539964006}
@@ -1268,6 +1276,8 @@ MonoBehaviour:
   - {fileID: 8581266556720040806}
   _spawnAnchors: []
   _displayName: Light Gun Wagon
+  _weight: 10
+  _cost: 100
   _destroyedPrefab: {fileID: 8106230332829546911, guid: bb992fc224319624f8dc50f69ab38716, type: 3}
 --- !u!65 &8181683825133361114
 BoxCollider:
@@ -1546,4 +1556,70 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponStation
   _weapon: {fileID: 8353401664102663273}
   _seatAnchor: {fileID: 8836315649125526684}
-  _leaveKey: 20
+--- !u!1001 &3299867579325586888
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1480572848686440818}
+    m_Modifications:
+    - target: {fileID: 6933685923453066455, guid: 69b45ce71d3f0594a97bc4fb52035347, type: 3}
+      propertyPath: m_Name
+      value: FX_Steam
+      objectReference: {fileID: 0}
+    - target: {fileID: 7419397147779471760, guid: 69b45ce71d3f0594a97bc4fb52035347, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.43272
+      objectReference: {fileID: 0}
+    - target: {fileID: 7419397147779471760, guid: 69b45ce71d3f0594a97bc4fb52035347, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.792
+      objectReference: {fileID: 0}
+    - target: {fileID: 7419397147779471760, guid: 69b45ce71d3f0594a97bc4fb52035347, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.227
+      objectReference: {fileID: 0}
+    - target: {fileID: 7419397147779471760, guid: 69b45ce71d3f0594a97bc4fb52035347, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7419397147779471760, guid: 69b45ce71d3f0594a97bc4fb52035347, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7419397147779471760, guid: 69b45ce71d3f0594a97bc4fb52035347, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7419397147779471760, guid: 69b45ce71d3f0594a97bc4fb52035347, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7419397147779471760, guid: 69b45ce71d3f0594a97bc4fb52035347, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7419397147779471760, guid: 69b45ce71d3f0594a97bc4fb52035347, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7419397147779471760, guid: 69b45ce71d3f0594a97bc4fb52035347, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 69b45ce71d3f0594a97bc4fb52035347, type: 3}
+--- !u!4 &5421632948392068184 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7419397147779471760, guid: 69b45ce71d3f0594a97bc4fb52035347, type: 3}
+  m_PrefabInstance: {fileID: 3299867579325586888}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &5616580856770216223 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6933685923453066455, guid: 69b45ce71d3f0594a97bc4fb52035347, type: 3}
+  m_PrefabInstance: {fileID: 3299867579325586888}
+  m_PrefabAsset: {fileID: 0}
